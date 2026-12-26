@@ -13,6 +13,10 @@
   --b:#1971c2; --b-bg:#e3f0fb; --c:#5b6f7c; --c-bg:#e9eef1;
   --danger:#c92a2a; --danger-bg:#fdecec; --warn:#b25e09; --warn-bg:#fdf0dd;
   --ok:#2b8a3e; --ok-bg:#e4f5e8; --chip:#eef3f6;
+  --trio-bg:#d6ebff; --trio-border:#1971c2; --trio-solid:#1565b0;
+  --trio-ink:#0b4a7a; --trio-sub:#2c5a7c;
+  --tri-bg:#ffe3c2; --tri-border:#e8590c; --tri-solid:#b84a06;
+  --tri-ink:#8f3a05; --tri-sub:#7a4a26;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#0d161d; --card:#16232e; --ink:#e8f0f5; --sub:#9db4c2; --line:#2a3d4a;
@@ -20,7 +24,11 @@
     --s:#f2c94c; --s-bg:#3a2f10; --a:#f783ac; --a-bg:#3d1a29;
     --b:#74c0fc; --b-bg:#16324a; --c:#9db4c2; --c-bg:#22333f;
     --danger:#ff8787; --danger-bg:#3d1c1c; --warn:#ffb35c; --warn-bg:#3a2a12;
-    --ok:#69db7c; --ok-bg:#17351e; }
+    --ok:#69db7c; --ok-bg:#17351e;
+    --trio-bg:#102f47; --trio-border:#4dabf7; --trio-solid:#1971c2;
+    --trio-ink:#a5d8ff; --trio-sub:#b8d4e8;
+    --tri-bg:#3a2410; --tri-border:#ffa94d; --tri-solid:#d9480f;
+    --tri-ink:#ffd8a8; --tri-sub:#e8c9a8; }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -125,21 +133,40 @@ h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px
 .bets{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;
   display:grid; grid-template-columns:1fr; gap:8px}
 @media (min-width:640px){ .bets{grid-template-columns:1fr 1fr} }
-.betform{background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:9px 11px 10px}
-.bethead{display:flex; align-items:center; gap:7px; margin-bottom:7px}
-.betlab{font-size:13.5px; font-weight:800}
-.betlab small{font-size:12px; font-weight:700; color:var(--sub); margin-left:2px}
-.points{margin-left:auto; font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px;
-  background:var(--navy); color:#fff; white-space:nowrap}
-.points.hedge{background:var(--card); color:var(--sub); border:1px solid var(--line)}
+.betform{border:2px solid; border-radius:14px; padding:10px 11px 11px}
+.betform.trio{background:var(--trio-bg); border-color:var(--trio-border)}
+.betform.tri{background:var(--tri-bg); border-color:var(--tri-border)}
+.bethead{display:flex; align-items:center; gap:7px; margin-bottom:8px}
+.betlab{display:inline-flex; align-items:center; gap:7px;
+  font-size:17px; font-weight:900; letter-spacing:.02em}
+.betlab .kind{color:#fff; padding:2px 11px; border-radius:8px; line-height:1.35}
+.betform.trio .kind{background:var(--trio-solid)}
+.betform.tri .kind{background:var(--tri-solid)}
+.betlab small{font-size:13.5px; font-weight:800}
+.betform.trio .betlab small{color:var(--trio-ink)}
+.betform.tri .betlab small{color:var(--tri-ink)}
+.points{margin-left:auto; font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:999px;
+  color:#fff; white-space:nowrap}
+.betform.trio .points{background:var(--trio-solid)}
+.betform.tri .points{background:var(--tri-solid)}
+.betform.trio .points.hedge{background:var(--card); color:var(--trio-ink);
+  border:1.5px solid var(--trio-border)}
+.betform.tri .points.hedge{background:var(--card); color:var(--tri-ink);
+  border:1.5px solid var(--tri-border)}
 .formation{display:flex; align-items:center; flex-wrap:wrap; gap:5px}
 .fgroup{display:inline-flex; align-items:center; gap:3px; background:var(--card);
-  border:1px solid var(--line); border-radius:9px; padding:3px}
+  border:1.5px solid var(--line); border-radius:9px; padding:3px}
+.betform.trio .fgroup{border-color:var(--trio-border)}
+.betform.tri .fgroup{border-color:var(--tri-border)}
 .fgroup i{font-style:normal; display:inline-flex; align-items:center; justify-content:center;
   width:29px; height:29px; border-radius:6px; font-size:16px; font-weight:800;
   border:1px solid rgba(0,0,0,.18)}
 .fsep{font-size:17px; font-weight:800; color:var(--sub)}
+.betform.trio .fsep{color:var(--trio-ink)}
+.betform.tri .fsep{color:var(--tri-ink)}
 .betsub{font-size:12.5px; color:var(--sub); margin:7px 0 0; line-height:1.6}
+.betform.trio .betsub{color:var(--trio-sub)}
+.betform.tri .betsub{color:var(--tri-sub)}
 .betsub b{color:var(--ink); font-weight:700}
 .combos{display:flex; flex-wrap:wrap; gap:5px}
 .combo{display:inline-flex; align-items:center; gap:2px; background:var(--chip);
@@ -278,10 +305,11 @@ function fgroup(boats){
   }).join("")+'</span>';
 }
 function betForm(label,sub,points,hedge,groups,note){
+  var kind=(label==="3連複")?"trio":"tri";
   var aria=label+(sub?" "+sub:"")+" フォーメーション "
     +groups.map(function(g){return g.join(" ");}).join(" - ")+" "+points+"点";
-  return '<div class="betform">'
-    +'<div class="bethead"><span class="betlab">'+label
+  return '<div class="betform '+kind+'">'
+    +'<div class="bethead"><span class="betlab"><span class="kind">'+label+'</span>'
     +(sub?'<small>'+sub+'</small>':'')+'</span>'
     +'<span class="points'+(hedge?' hedge':'')+'">'+points+'点</span></div>'
     +'<div class="formation" role="img" aria-label="'+aria+'">'
