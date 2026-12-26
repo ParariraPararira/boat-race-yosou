@@ -524,6 +524,14 @@ function card(r,prefix,isNext){
       +'<span class="hitnote">払戻は100円あたり</span>'
       +'</div>';
   }
+  if(r.venue==="尼崎" && r.race===8){
+    hit='<div class="hitbanner" role="status">'
+      +'<span class="hitbadge"><span class="target" aria-hidden="true">🎯</span> 的中</span>'
+      +'<span class="hitpay"><small>3連複本線</small><b>¥450</b></span>'
+      +'<span class="hitpay"><small>3連単本線</small><b>¥1,150</b></span>'
+      +'<span class="hitnote">払戻は100円あたり</span>'
+      +'</div>';
+  }
   var cancel="";
   if(r.venue==="三国"){
     cancel='<div class="cancelbanner" role="status">'
