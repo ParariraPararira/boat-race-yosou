@@ -342,7 +342,8 @@ var TENJI = {
   "徳山4": "枠なり",
   "福岡1": "枠なり",
   "宮島5": "枠なり",
-  "住之江1": "枠なり"
+  "住之江1": "枠なり",
+  "尼崎5": "枠なり"
 };
 function tenjiStatus(r){
   if(r.venue==="三国") return {cls:"tenji-cancel", label:"展示情報：中止"};
@@ -440,6 +441,14 @@ function card(r,prefix,isNext){
       +'<span class="hitresult">結果 '+combo("3-1-5")+'</span>'
       +'<span class="hitpay"><small>3連複押さえ</small><b>¥380</b></span>'
       +'<span class="hitpay"><small>3連単押さえA</small><b>¥2,260</b></span>'
+      +'<span class="hitnote">払戻は100円あたり</span>'
+      +'</div>';
+  }
+  if(r.venue==="住之江" && r.race===1){
+    hit='<div class="hitbanner" role="status">'
+      +'<span class="hitbadge"><span class="target" aria-hidden="true">🎯</span> 的中</span>'
+      +'<span class="hitpay"><small>3連複本線</small><b>¥480</b></span>'
+      +'<span class="hitpay"><small>3連単押さえB</small><b>¥860</b></span>'
       +'<span class="hitnote">払戻は100円あたり</span>'
       +'</div>';
   }
