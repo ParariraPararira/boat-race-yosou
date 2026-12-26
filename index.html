@@ -380,12 +380,14 @@ var TENJI = {
   "江戸川11": "枠なり",
   "平和島11": "枠なり",
   "多摩川12": "枠なり",
-  "尼崎11": "枠なり"
+  "尼崎11": "枠なり",
+  "常滑12": "枠なりでない・見送り"
 };
 function tenjiStatus(r){
   if(r.venue==="三国") return {cls:"tenji-cancel", label:"展示情報：中止"};
   var s=TENJI[r.venue+r.race];
   if(s==="枠なり") return {cls:"tenji-ok", label:"展示情報：チェック済み✅（枠なり）"};
+  if(s==="枠なりでない・見送り") return {cls:"tenji-ng", label:"展示情報：チェック済み✅（枠なりでない・見送り）"};
   if(s==="枠なりでない") return {cls:"tenji-ng", label:"展示情報：チェック済み✅"};
   if(s) return {cls:"tenji-ok", label:"展示情報：チェック済み✅（"+s+"）"};
   return {cls:"tenji-wait", label:"展示情報：未確認"};
