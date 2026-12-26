@@ -306,6 +306,14 @@ function card(r,prefix){
       +'<span class="hitnote">払戻は100円あたり</span>'
       +'</div>';
   }
+  if(r.venue==="徳山" && r.race===4){
+    hit='<div class="hitbanner" role="status">'
+      +'<span class="hitbadge"><span class="target" aria-hidden="true">🎯</span> 的中</span>'
+      +'<span class="hitpay"><small>3連複本線</small><b>¥220</b></span>'
+      +'<span class="hitpay"><small>3連単押さえB</small><b>¥920</b></span>'
+      +'<span class="hitnote">払戻は100円あたり</span>'
+      +'</div>';
+  }
   var cancel="";
   if(r.venue==="三国"){
     cancel='<div class="cancelbanner" role="status">'
