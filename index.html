@@ -298,7 +298,7 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
   <section id="view-archive" class="hidden" aria-label="過去の結果アーカイブ">
     <div class="archive" id="archive">
       <h2>過去の結果アーカイブ</h2>
-      <p class="arc-lead">日ごとの簡易結果です。金額は各組み合わせ100円買った場合の仮計算で、舟券は買っていません。3連複は5点、3連単は本線6点＋押さえ6点の合計12点です。ランク別は3連複の的中と回収率で、12月23日はランク別集計がないため「—」です。</p>
+      <p class="arc-lead">日ごとの簡易結果です。金額は各組み合わせ100円買った場合の仮計算で、舟券は買っていません。3連複は5点、3連単は本線6点＋押さえ6点の合計12点です。的中のカッコ内は的中率です。ランク別は3連複の的中と回収率で、12月23日はランク別集計がないため「—」です。</p>
       <div id="archive-list"></div>
     </div>
   </section>
@@ -582,9 +582,18 @@ var ARCHIVE = [
    ranks:[["S","—","—"],["A","—","—"],["B","—","—"],["C","—","—"]],
    bank:"—", bankSub:"資金繰り残高"}
 ];
+/* 的中表示の「的中数/対象数」の直後に的中率を足す（例: 39/46（84.8%）的中）。
+   %は表示済みの的中数÷対象数から小数1桁で計算。「—」など分数でない表示はそのまま。 */
+function hitRateText(hit){
+  return String(hit).replace(/(\d+)\/(\d+)/g,function(m,num,den){
+    den=parseInt(den,10);
+    if(!den) return m;
+    return m+'（'+(parseInt(num,10)/den*100).toFixed(1)+'%）';
+  }).replace(/） 的中/g,'）的中');
+}
 function arcStat(kind,label,hit,rate,sub){
   return '<div class="arc-stat '+kind+'"><span class="arc-kind">'+label+'</span>'
-    +'<span class="arc-hit">'+esc(hit)+'</span>'
+    +'<span class="arc-hit">'+esc(hitRateText(hit))+'</span>'
     +'<span class="arc-rate">回収率 <b>'+esc(rate)+'</b></span>'
     +(sub?'<span class="arc-sub">'+esc(sub)+'</span>':'')+'</div>';
 }
@@ -593,7 +602,7 @@ function arcRanks(ranks){
   return '<div class="arc-ranks"><h3>ランク別的中 <small>（3連複5点）</small></h3>'
     +'<div class="rankgrid">'+ranks.map(function(r){
       return '<div class="rankchip '+esc(r[0])+'"><span class="rlab">'+esc(r[0])+'ランク</span>'
-        +'<span class="rhit">'+esc(r[1])+'</span>'
+        +'<span class="rhit">'+esc(hitRateText(r[1]))+'</span>'
         +'<span class="rrate">回収率 <b>'+esc(r[2])+'</b></span></div>';
     }).join("")+'</div></div>';
 }
