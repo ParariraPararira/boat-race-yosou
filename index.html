@@ -125,8 +125,22 @@ h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px
 .bets{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;
   display:grid; grid-template-columns:1fr; gap:8px}
 @media (min-width:640px){ .bets{grid-template-columns:1fr 1fr} }
-.betrow{display:flex; align-items:flex-start; gap:8px}
-.betrow .lab{flex:none; width:112px; font-size:12px; white-space:nowrap; font-weight:700; color:var(--sub); padding-top:5px}
+.betform{background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:9px 11px 10px}
+.bethead{display:flex; align-items:center; gap:7px; margin-bottom:7px}
+.betlab{font-size:13.5px; font-weight:800}
+.betlab small{font-size:12px; font-weight:700; color:var(--sub); margin-left:2px}
+.points{margin-left:auto; font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px;
+  background:var(--navy); color:#fff; white-space:nowrap}
+.points.hedge{background:var(--card); color:var(--sub); border:1px solid var(--line)}
+.formation{display:flex; align-items:center; flex-wrap:wrap; gap:5px}
+.fgroup{display:inline-flex; align-items:center; gap:3px; background:var(--card);
+  border:1px solid var(--line); border-radius:9px; padding:3px}
+.fgroup i{font-style:normal; display:inline-flex; align-items:center; justify-content:center;
+  width:29px; height:29px; border-radius:6px; font-size:16px; font-weight:800;
+  border:1px solid rgba(0,0,0,.18)}
+.fsep{font-size:17px; font-weight:800; color:var(--sub)}
+.betsub{font-size:12.5px; color:var(--sub); margin:7px 0 0; line-height:1.6}
+.betsub b{color:var(--ink); font-weight:700}
 .combos{display:flex; flex-wrap:wrap; gap:5px}
 .combo{display:inline-flex; align-items:center; gap:2px; background:var(--chip);
   border-radius:8px; padding:3px 6px}
@@ -194,7 +208,7 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
 <footer>
   <p>各カードの「展示情報」表示で確認状況が分かります。各レース締切の約15分前に公式直前情報を確認し、「展示情報：未確認」から「展示情報：チェック済み✅（枠なり）」または「展示情報：チェック済み✅（枠なりでない・見送り）」に更新します。三国は本日中止のため「展示情報：中止」です。体形（スロー／ダッシュ）は公式では分からないため未確認です。</p>
   <p>スコアは場・コース・階級の3着内率（件数で寄せ）＋全国勝率・今節評価・平均STで計算（重みは仮置き・未検証）。オッズとモーターは使っていません。ランクS/A/B/Cも仮置き基準です。</p>
-  <p>3連単は全12点（本線6点＋押さえ6点）です。押さえは2パターン用意しています。Aパターンは②③-1-②③④⑤の6点、Bパターンは1-④⑤-②③の4点＋1-④⑤-④⑤の2点です。競艇場や組み合わせの傾向をデータで見ながら、レースごとにパターンを使い分けていきます。消しはどちらにも買っていません。資金繰りの買い方は今まで通り3連複5点のみです。</p>
+  <p>買い目はフォーメーション表記です。3連複は1-②③-②③④⑤の5点（本線3点・押さえ2点の内訳は各カードに併記）、3連単は全12点（本線1-②③-②③④⑤の6点＋押さえ6点）です。押さえは2パターン用意しています。Aパターンは②③-1-②③④⑤の6点、Bパターンは1-④⑤-②③④⑤の6点です。競艇場や組み合わせの傾向をデータで見ながら、レースごとにパターンを使い分けていきます。消しはどちらにも買っていません。資金繰りの買い方は今まで通り3連複5点のみです。</p>
 <p>各カード下のライブ配信ボタンは、その場の公式YouTubeチャンネルへ飛びます（開催中はライブ配信が表示されます）。配信には遅延があるので、投票は締切時刻を基準にしてください。</p>
 </footer>
 </div>
@@ -257,6 +271,23 @@ function combo(c){
   return out+'</span>';
 }
 function combos(list){return '<div class="combos">'+list.map(combo).join("")+'</div>';}
+/* フォーメーション表示: groups は艇番の配列の配列（例 [[1],[3,2],[3,2,6,4]]） */
+function fgroup(boats){
+  return '<span class="fgroup">'+boats.map(function(n){
+    return '<i class="b'+n+'">'+n+'</i>';
+  }).join("")+'</span>';
+}
+function betForm(label,sub,points,hedge,groups,note){
+  var aria=label+(sub?" "+sub:"")+" フォーメーション "
+    +groups.map(function(g){return g.join(" ");}).join(" - ")+" "+points+"点";
+  return '<div class="betform">'
+    +'<div class="bethead"><span class="betlab">'+label
+    +(sub?'<small>'+sub+'</small>':'')+'</span>'
+    +'<span class="points'+(hedge?' hedge':'')+'">'+points+'点</span></div>'
+    +'<div class="formation" role="img" aria-label="'+aria+'">'
+    +groups.map(fgroup).join('<span class="fsep" aria-hidden="true">-</span>')
+    +'</div>'+(note||'')+'</div>';
+}
 function judgeClass(d){
   if(d==="見送り推奨") return "j-danger";
   if(d==="押さえ厚め") return "j-warn";
@@ -275,9 +306,11 @@ function card(r,prefix){
     ? '<span class="j-risk">消しリスク あり（⑤との差 '+r.diff+'点）</span>'
     : '<span class="j-norisk">消しリスク なし（⑤との差 '+r.diff+'点）</span>';
   var o2=r.order[1], o3=r.order[2], o4=r.order[3], o5=r.order[4];
-  /* 押さえB 6点: 1-④⑤-②③ の4点 + 1-④⑤-④⑤ の2点 */
-  var hedgeB=["1-"+o4+"-"+o2,"1-"+o4+"-"+o3,"1-"+o5+"-"+o2,"1-"+o5+"-"+o3,
-              "1-"+o4+"-"+o5,"1-"+o5+"-"+o4];
+  /* 買い目はフォーメーション表記（投票画面でそのまま選べる形）。
+     3連複 1-②③-②③④⑤=5点／3連単本線 1-②③-②③④⑤=6点
+     押さえA ②③-1-②③④⑤=6点／押さえB 1-④⑤-②③④⑤=6点 */
+  var trioNote='<p class="betsub"><b>本線</b> '+r.trio_main.join("・")
+    +'／<b>押さえ</b> '+r.trio_hedge.join("・")+'</p>';
   var liveUrl=LIVE_URLS[r.venue];
   var liveBtn=liveUrl
     ? '<a class="livebtn" href="'+liveUrl+'" target="_blank" rel="noopener">'
@@ -330,11 +363,10 @@ function card(r,prefix){
     +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+'</div>'
     +'<p class="reason">'+esc(r.reason)+'</p>'
     +'<div class="bets">'
-    +'<div class="betrow"><span class="lab">3連複 本線3点</span>'+combos(r.trio_main)+'</div>'
-    +'<div class="betrow"><span class="lab">3連複 押さえ2点</span>'+combos(r.trio_hedge)+'</div>'
-    +'<div class="betrow"><span class="lab">3連単 本線6点</span>'+combos(r.tri_main)+'</div>'
-    +'<div class="betrow"><span class="lab">3連単 押さえA6点</span>'+combos(r.tri_hedge)+'</div>'
-    +'<div class="betrow"><span class="lab">3連単 押さえB6点</span>'+combos(hedgeB)+'</div>'
+    +betForm("3連複","",5,false,[[1],[o2,o3],[o2,o3,o4,o5]],trioNote)
+    +betForm("3連単","本線",6,false,[[1],[o2,o3],[o2,o3,o4,o5]])
+    +betForm("3連単","押さえA",6,true,[[o2,o3],[1],[o2,o3,o4,o5]])
+    +betForm("3連単","押さえB",6,true,[[1],[o4,o5],[o2,o3,o4,o5]])
     +'</div>'+liveBtn+'</article>';
 }
 function indexChips(list,prefix){
