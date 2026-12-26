@@ -52,11 +52,29 @@ header.top .lead{font-size:13px; opacity:.92; margin:0}
 .bank .note{color:var(--sub); font-size:12.5px; display:block; margin-top:2px}
 nav.tabs{position:sticky; top:0; z-index:20; display:flex; gap:6px;
   background:var(--bg); padding:10px 0 8px; margin:0 -2px}
-nav.tabs button{flex:1; min-height:46px; border:1px solid var(--line); border-radius:12px;
+nav.tabs button{flex:1; min-width:0; white-space:nowrap; min-height:46px; border:1px solid var(--line); border-radius:12px;
   background:var(--card); color:var(--sub); font-size:15px; font-weight:700; cursor:pointer;
   font-family:inherit; padding:6px 2px}
 nav.tabs button[aria-selected="true"]{background:var(--navy); color:#fff; border-color:var(--navy)}
 nav.tabs button small{display:block; font-size:11px; font-weight:600; opacity:.85}
+@media (max-width:520px){
+  nav.tabs{gap:4px}
+  nav.tabs button{font-size:13.5px; padding:6px 1px; border-radius:10px}
+  nav.tabs button small{font-size:10.5px}
+}
+.sectionlead{background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:11px 14px; margin:2px 0 12px; font-size:14px}
+.sectionlead b{font-size:16px}
+.sectionlead .sub{color:var(--sub); font-size:12.5px; display:block; margin-top:2px}
+.empty{background:var(--card); border:1px dashed var(--line); border-radius:14px;
+  padding:22px 16px; text-align:center; color:var(--sub); font-size:14px; margin:2px 0 12px}
+.card.next{border:2px solid var(--accent); box-shadow:0 6px 20px rgba(232,89,12,.22)}
+.nextbadge{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:800;
+  padding:5px 12px; border-radius:999px; background:var(--accent); color:#fff}
+.soonbadge{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:800;
+  padding:5px 12px; border-radius:999px; background:var(--warn-bg); color:var(--warn);
+  border:1.5px solid var(--warn)}
+.soonbadge.urgent{background:var(--danger-bg); color:var(--danger); border-color:var(--danger)}
 .index{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 14px}
 .index a{display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:4px 10px;
   background:var(--card); border:1px solid var(--line); border-radius:999px;
@@ -176,7 +194,7 @@ h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px
   border:1px solid rgba(0,0,0,.15)}
 .combo em{font-style:normal; color:var(--sub); font-size:11px}
 footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
-.archive{margin-top:30px; scroll-margin-top:76px}
+.archive{margin-top:6px; scroll-margin-top:76px}
 .archive h2{font-size:20px; margin:0 2px 4px}
 .archive .arc-lead{color:var(--sub); font-size:12.5px; margin:0 2px 12px; line-height:1.7}
 .arc-card{background:var(--card); border:1px solid var(--line); border-radius:16px;
@@ -265,15 +283,25 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
 </div>
 
 <nav class="tabs" role="tablist" aria-label="予想の表示切り替え">
-  <button role="tab" id="tab-sa" aria-selected="true" data-view="sa">S・A<small>19レース</small></button>
-  <button role="tab" id="tab-all" aria-selected="false" data-view="all">全レース<small>締切順・38</small></button>
+  <button role="tab" id="tab-soon" aria-selected="true" data-view="soon">直近<small id="cnt-soon">締切順</small></button>
+  <button role="tab" id="tab-done" aria-selected="false" data-view="done">確定<small id="cnt-done">締切済み</small></button>
+  <button role="tab" id="tab-sa" aria-selected="false" data-view="sa">S・A<small>19レース</small></button>
   <button role="tab" id="tab-venue" aria-selected="false" data-view="venue">場ごと<small>13場</small></button>
+  <button role="tab" id="tab-archive" aria-selected="false" data-view="archive">アーカイブ<small>過去結果</small></button>
 </nav>
 
 <main>
-  <section id="view-sa" aria-label="S・Aランクの予想"></section>
-  <section id="view-all" class="hidden" aria-label="全レース締切順の予想"></section>
+  <section id="view-soon" aria-label="直近の締切レース以降の予想"></section>
+  <section id="view-done" class="hidden" aria-label="確定したレース"></section>
+  <section id="view-sa" class="hidden" aria-label="S・Aランクの予想"></section>
   <section id="view-venue" class="hidden" aria-label="場ごとの予想"></section>
+  <section id="view-archive" class="hidden" aria-label="過去の結果アーカイブ">
+    <div class="archive" id="archive">
+      <h2>過去の結果アーカイブ</h2>
+      <p class="arc-lead">日ごとの簡易結果です。金額は各組み合わせ100円買った場合の仮計算で、舟券は買っていません。3連複は5点、3連単は本線6点＋押さえ6点の合計12点です。ランク別は3連複の的中と回収率で、12月23日はランク別集計がないため「—」です。</p>
+      <div id="archive-list"></div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -283,11 +311,6 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
 <p>各カード下のライブ配信ボタンは、その場の公式YouTubeチャンネルへ飛びます（開催中はライブ配信が表示されます）。配信には遅延があるので、投票は締切時刻を基準にしてください。</p>
 </footer>
 
-<section class="archive" id="archive" aria-label="過去の結果アーカイブ">
-  <h2>過去の結果アーカイブ</h2>
-  <p class="arc-lead">日ごとの簡易結果です。金額は各組み合わせ100円買った場合の仮計算で、舟券は買っていません。3連複は5点、3連単は本線6点＋押さえ6点の合計12点です。ランク別は3連複の的中と回収率で、12月23日はランク別集計がないため「—」です。</p>
-  <div id="archive-list"></div>
-</section>
 </div>
 
 <div class="votebar">
@@ -371,7 +394,7 @@ function judgeClass(d){
   if(d==="押さえ厚め") return "j-warn";
   return "j-normal";
 }
-function card(r,prefix){
+function card(r,prefix,isNext){
   var id=prefix+"-"+r.venue+r.race;
   var order=r.order.map(function(n,i){
     return '<div class="pick"><span class="mark">'+MARKS[i]+'</span>'+boat(n,i===0)+'</div>';
@@ -429,13 +452,21 @@ function card(r,prefix){
       +'</div>';
   }
   var tenji=tenjiStatus(r);
-  return '<article class="card'+(hit?' hit':'')+(cancel?' cancelled':'')+'" id="'+id+'">'
+  var soonBadge="";
+  if(prefix==="soon"){
+    var mins=Math.max(0,Math.round((deadlineDate(r)-new Date())/60000));
+    var left=mins>=60 ? Math.floor(mins/60)+"時間"+(mins%60? (mins%60)+"分":"") : mins+"分";
+    soonBadge=isNext
+      ? '<span class="nextbadge">次の締切・あと'+left+'</span>'
+      : '<span class="soonbadge'+(mins<=15?' urgent':'')+'">締切まであと'+left+'</span>';
+  }
+  return '<article class="card'+(hit?' hit':'')+(cancel?' cancelled':'')+(isNext?' next':'')+'" id="'+id+'">'
     +'<div class="chead"><span class="place">'+esc(r.venue)+' '+r.race+'R</span>'
     +'<span class="dead">締切 '+r.deadline+'</span>'
     +'<span class="rank '+r.rank+'">'+r.rank+' <small>('+r.pts+'点)</small></span></div>'
     +cancel
     +hit
-    +'<div class="statusrow"><span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+fund+'</div>'
+    +'<div class="statusrow">'+soonBadge+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+fund+'</div>'
     +'<div class="order">'+order+'</div>'
     +'<p class="boat1name">1号艇 '+esc(r.boat1)+' ／ 消し '+r.cut+'号艇 '+esc(r.cut_name)+'</p>'
     +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+'</div>'
@@ -453,12 +484,52 @@ function indexChips(list,prefix){
       +esc(r.venue)+r.race+'R <span class="t">'+r.deadline+'</span></a>';
   }).join("")+'</div>';
 }
-function renderList(el,list,prefix){
-  el.innerHTML=indexChips(list,prefix)+list.map(function(r){return card(r,prefix);}).join("");
+function renderList(el,list,prefix,emptyMsg,leadHtml){
+  if(!list.length){
+    el.innerHTML=(leadHtml||"")+'<div class="empty">'+emptyMsg+'</div>';
+    return;
+  }
+  el.innerHTML=(leadHtml||"")+indexChips(list,prefix)
+    +list.map(function(r,i){return card(r,prefix,prefix==="soon"&&i===0);}).join("");
 }
+/* 直近／確定の振り分け: 閲覧時の現在時刻と今日(2026-12-26)の締切時刻で判定。
+   三国(本日中止)は締切前でも「確定」側に入れる。 */
+function deadlineDate(r){
+  /* 締切時刻は日本時間。端末のタイムゾーンによらず判定できるようUTC換算で返す */
+  var p=r.deadline.split(":");
+  return new Date(Date.UTC(2026,11,26,parseInt(p[0],10)-9,parseInt(p[1],10),0));
+}
+function isDone(r,now){ return r.venue==="三国" || deadlineDate(r)<=now; }
+var soonDoneSig="";
+function renderSoonDone(){
+  var now=new Date();
+  var sorted=RACES.slice().sort(function(a,b){return deadlineDate(a)-deadlineDate(b);});
+  var soon=sorted.filter(function(r){return !isDone(r,now);});
+  var done=sorted.filter(function(r){return isDone(r,now);});
+  soonDoneSig=soon.length+"/"+done.length;
+  document.getElementById("cnt-soon").textContent=soon.length+"レース";
+  document.getElementById("cnt-done").textContent=done.length+"レース";
+  var soonLead=soon.length
+    ? '<div class="sectionlead">次の締切は <b>'+esc(soon[0].venue)+' '+soon[0].race+'R（'+soon[0].deadline+'）</b>'
+      +'<span class="sub">現在時刻以降に締切が来るレースを締切順に表示しています。締切を過ぎたレースは「確定」タブへ移ります。</span></div>'
+    : "";
+  renderList(document.getElementById("view-soon"),soon,"soon",
+    "本日のレースはすべて締切を過ぎました。結果は「確定」タブで確認してください。",soonLead);
+  var doneLead='<div class="sectionlead">確定したレース <b>'+done.length+'レース</b>'
+    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を締切順に表示しています。</span></div>';
+  renderList(document.getElementById("view-done"),done,"done",
+    "まだ締切を過ぎたレースはありません。",doneLead);
+}
+renderSoonDone();
+/* 開いたまま締切をまたいだら自動で振り分け直す（30秒ごと確認） */
+setInterval(function(){
+  var now=new Date();
+  var sig=RACES.filter(function(r){return !isDone(r,now);}).length
+    +"/"+RACES.filter(function(r){return isDone(r,now);}).length;
+  if(sig!==soonDoneSig) renderSoonDone();
+},30000);
 var sa=RACES.filter(function(r){return r.rank==="S"||r.rank==="A";});
 renderList(document.getElementById("view-sa"),sa,"sa");
-renderList(document.getElementById("view-all"),RACES,"all");
 
 var venues=[];
 RACES.forEach(function(r){ if(venues.indexOf(r.venue)<0) venues.push(r.venue); });
@@ -479,7 +550,7 @@ var tabs=document.querySelectorAll("nav.tabs button");
 tabs.forEach(function(btn){
   btn.addEventListener("click",function(){
     tabs.forEach(function(b){b.setAttribute("aria-selected", b===btn ? "true":"false");});
-    ["sa","all","venue"].forEach(function(v){
+    ["soon","done","sa","venue","archive"].forEach(function(v){
       document.getElementById("view-"+v).classList.toggle("hidden", v!==btn.dataset.view);
     });
     window.scrollTo({top:0});
