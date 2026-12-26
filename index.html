@@ -142,6 +142,12 @@ h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px
 .hitpay b{font-size:28px; font-weight:900; line-height:1; letter-spacing:.01em;
   text-shadow:0 2px 6px rgba(0,0,0,.25)}
 .hitnote{font-size:11.5px; font-weight:600; opacity:.9; width:100%}
+.card.miss{border:2px solid #868e96}
+.missbanner{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+  margin-top:10px; padding:12px 14px; border-radius:14px; color:#e9ecef;
+  background:linear-gradient(120deg,#495057,#5c6770)}
+.missbadge{font-size:26px; font-weight:900; letter-spacing:.02em; line-height:1.1}
+.missresult{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700}
 .card.cancelled{border:2px dashed var(--sub)}
 .cancelbanner{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px;
   margin-top:10px; padding:12px 14px; border-radius:14px; color:#fff;
@@ -382,7 +388,9 @@ var TENJI = {
   "多摩川12": "枠なり",
   "尼崎11": "枠なり",
   "常滑12": "枠なりでない・見送り",
-  "福岡11": "枠なり"
+  "福岡11": "枠なり",
+  "尼崎12": "枠なり",
+  "平和島12": "枠なり"
 };
 function tenjiStatus(r){
   if(r.venue==="三国") return {cls:"tenji-cancel", label:"展示情報：中止"};
@@ -393,6 +401,12 @@ function tenjiStatus(r){
   if(s) return {cls:"tenji-ok", label:"展示情報：チェック済み✅（"+s+"）"};
   return {cls:"tenji-wait", label:"展示情報：未確認"};
 }
+/* ハズレ表示（レースごと）。外れたレースはここに1行足すだけ。
+   書き方: "宮島11": "1-6-2"（結果の着順）
+   的中表示のあるレースには出ない。見送りレースでも黒フィルターの下に通常通り表示される */
+var MISS = {
+  "宮島11": "1-6-2"
+};
 /* 見送り判定（データ駆動）: 中止／展示が枠なりでない、の2つだけ。
    危険判定「見送り推奨」だけでは見送り表示にしない（危険判定の文字表示は残す）。
    展示で枠なり確認済みのレースも見送り表示にしない。
@@ -571,6 +585,14 @@ function card(r,prefix,isNext){
       +'<span class="hitnote">払戻は100円あたり</span>'
       +'</div>';
   }
+  var miss="";
+  var missResult=MISS[r.venue+r.race];
+  if(!hit && missResult){
+    miss='<div class="missbanner" role="status">'
+      +'<span class="missbadge">ハズレ</span>'
+      +'<span class="missresult">結果 '+combo(missResult)+'</span>'
+      +'</div>';
+  }
   var cancel="";
   if(r.venue==="三国"){
     cancel='<div class="cancelbanner" role="status">'
@@ -593,13 +615,14 @@ function card(r,prefix,isNext){
       +'<span class="skipbadge"><span class="x" aria-hidden="true">✕</span>見送り</span>'
       +'</div>'
     : "";
-  return '<article class="card'+(hit?' hit':'')+(cancel?' cancelled':'')+(skip?' skip':'')+(isNext?' next':'')+'" id="'+id+'">'
+  return '<article class="card'+(hit?' hit':'')+(miss?' miss':'')+(cancel?' cancelled':'')+(skip?' skip':'')+(isNext?' next':'')+'" id="'+id+'">'
     +'<div class="chead"><span class="place">'+esc(r.venue)+' '+r.race+'R</span>'
     +'<span class="dead">締切 '+r.deadline+'</span>'
     +'<span class="rank '+r.rank+'">'+r.rank+' <small>('+r.pts+'点)</small></span></div>'
     +cancel
     +skipBanner
     +hit
+    +miss
     +'<div class="statusrow">'+soonBadge+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+fund+'</div>'
     +'<div class="order">'+order+'</div>'
     +'<p class="boat1name">1号艇 '+esc(r.boat1)+' ／ 消し '+r.cut+'号艇 '+esc(r.cut_name)+'</p>'
