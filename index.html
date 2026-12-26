@@ -148,44 +148,27 @@ h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px
 .j-risk{background:var(--danger-bg); color:var(--danger)}
 .j-norisk{background:var(--c-bg); color:var(--sub)}
 .reason{font-size:12.5px; color:var(--sub); margin:6px 0 0}
-.bets{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;
-  display:grid; grid-template-columns:1fr; gap:8px}
-@media (min-width:640px){ .bets{grid-template-columns:1fr 1fr} }
-.betform{border:2px solid; border-radius:14px; padding:10px 11px 11px}
-.betform.trio{background:var(--trio-bg); border-color:var(--trio-border)}
-.betform.tri{background:var(--tri-bg); border-color:var(--tri-border)}
-.bethead{display:flex; align-items:center; gap:7px; margin-bottom:8px}
-.betlab{display:inline-flex; align-items:center; gap:7px;
-  font-size:17px; font-weight:900; letter-spacing:.02em}
+.bets{margin-top:14px; display:grid; grid-template-columns:1fr; gap:16px}
+@media (min-width:640px){ .bets{grid-template-columns:1fr 1fr; gap:20px} }
+.bethead{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+.betlab{display:inline-flex; align-items:center;
+  font-size:16px; font-weight:900; letter-spacing:.02em}
 .betlab .kind{color:#fff; padding:2px 11px; border-radius:8px; line-height:1.35}
 .betform.trio .kind{background:var(--trio-solid)}
 .betform.tri .kind{background:var(--tri-solid)}
-.betlab small{font-size:13.5px; font-weight:800}
-.betform.trio .betlab small{color:var(--trio-ink)}
-.betform.tri .betlab small{color:var(--tri-ink)}
-.points{margin-left:auto; font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:999px;
-  color:#fff; white-space:nowrap}
-.betform.trio .points{background:var(--trio-solid)}
-.betform.tri .points{background:var(--tri-solid)}
-.betform.trio .points.hedge{background:var(--card); color:var(--trio-ink);
-  border:1.5px solid var(--trio-border)}
-.betform.tri .points.hedge{background:var(--card); color:var(--tri-ink);
-  border:1.5px solid var(--tri-border)}
-.formation{display:flex; align-items:center; flex-wrap:wrap; gap:5px}
-.fgroup{display:inline-flex; align-items:center; gap:3px; background:var(--card);
-  border:1.5px solid var(--line); border-radius:9px; padding:3px}
-.betform.trio .fgroup{border-color:var(--trio-border)}
-.betform.tri .fgroup{border-color:var(--tri-border)}
+.points{font-size:13px; font-weight:800; color:var(--sub); white-space:nowrap}
+.subrow{display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin-top:6px}
+.subhead{font-size:13px; font-weight:800; min-width:50px}
+.betform.trio .subhead{color:var(--trio-ink)}
+.betform.tri .subhead{color:var(--tri-ink)}
+.formation{display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px}
+.fgroup{display:inline-flex; align-items:center; gap:2px}
 .fgroup i{font-style:normal; display:inline-flex; align-items:center; justify-content:center;
-  width:29px; height:29px; border-radius:6px; font-size:16px; font-weight:800;
+  width:28px; height:28px; border-radius:6px; font-size:15.5px; font-weight:800;
   border:1px solid rgba(0,0,0,.18)}
-.fsep{font-size:17px; font-weight:800; color:var(--sub)}
-.betform.trio .fsep{color:var(--trio-ink)}
-.betform.tri .fsep{color:var(--tri-ink)}
-.betsub{font-size:12.5px; color:var(--sub); margin:7px 0 0; line-height:1.6}
-.betform.trio .betsub{color:var(--trio-sub)}
-.betform.tri .betsub{color:var(--tri-sub)}
-.betsub b{color:var(--ink); font-weight:700}
+.fsep{font-size:16px; font-weight:800; color:var(--sub)}
+.betsub{font-size:12.5px; color:var(--sub); margin:7px 0 0; line-height:1.7}
+.betsub b{color:var(--trio-ink); font-weight:800; display:inline-block; min-width:50px}
 .combos{display:flex; flex-wrap:wrap; gap:5px}
 .combo{display:inline-flex; align-items:center; gap:2px; background:var(--chip);
   border-radius:8px; padding:3px 6px}
@@ -344,7 +327,8 @@ var TENJI = {
   "徳山2": "枠なり",
   "徳山4": "枠なり",
   "福岡1": "枠なり",
-  "宮島5": "枠なり"
+  "宮島5": "枠なり",
+  "住之江1": "枠なり"
 };
 function tenjiStatus(r){
   if(r.venue==="三国") return {cls:"tenji-cancel", label:"展示情報：中止"};
@@ -378,17 +362,17 @@ function fgroup(boats){
     return '<i class="b'+n+'">'+n+'</i>';
   }).join("")+'</span>';
 }
-function betForm(label,sub,points,hedge,groups,note){
-  var kind=(label==="3連複")?"trio":"tri";
+function formationHtml(label,sub,points,groups){
   var aria=label+(sub?" "+sub:"")+" フォーメーション "
     +groups.map(function(g){return g.join(" ");}).join(" - ")+" "+points+"点";
-  return '<div class="betform '+kind+'">'
-    +'<div class="bethead"><span class="betlab"><span class="kind">'+label+'</span>'
-    +(sub?'<small>'+sub+'</small>':'')+'</span>'
-    +'<span class="points'+(hedge?' hedge':'')+'">'+points+'点</span></div>'
-    +'<div class="formation" role="img" aria-label="'+aria+'">'
+  return '<span class="formation" role="img" aria-label="'+aria+'">'
     +groups.map(fgroup).join('<span class="fsep" aria-hidden="true">-</span>')
-    +'</div>'+(note||'')+'</div>';
+    +'</span>';
+}
+function subRow(label,sub,points,groups){
+  return '<div class="subrow"><span class="subhead">'+sub+'</span>'
+    +formationHtml(label,sub,points,groups)
+    +'<span class="points">'+points+'点</span></div>';
 }
 function judgeClass(d){
   if(d==="見送り推奨") return "j-danger";
@@ -411,8 +395,8 @@ function card(r,prefix,isNext){
   /* 買い目はフォーメーション表記（投票画面でそのまま選べる形）。
      3連複 1-②③-②③④⑤=5点／3連単本線 1-②③-②③④⑤=6点
      押さえA ②③-1-②③④⑤=6点／押さえB 1-④⑤-②③④⑤=6点 */
-  var trioNote='<p class="betsub"><b>本線</b> '+r.trio_main.join("・")
-    +'／<b>押さえ</b> '+r.trio_hedge.join("・")+'</p>';
+  var trioNote='<p class="betsub"><b>本線</b>'+r.trio_main.join("・")
+    +'<br><b>押さえ</b>'+r.trio_hedge.join("・")+'</p>';
   var liveUrl=LIVE_URLS[r.venue];
   var liveBtn=liveUrl
     ? '<a class="livebtn" href="'+liveUrl+'" target="_blank" rel="noopener">'
@@ -473,11 +457,14 @@ function card(r,prefix,isNext){
     +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+'</div>'
     +'<p class="reason">'+esc(r.reason)+'</p>'
     +'<div class="bets">'
-    +betForm("3連複","",5,false,[[1],[o2,o3],[o2,o3,o4,o5]],trioNote)
-    +betForm("3連単","本線",6,false,[[1],[o2,o3],[o2,o3,o4,o5]])
-    +betForm("3連単","押さえA",6,true,[[o2,o3],[1],[o2,o3,o4,o5]])
-    +betForm("3連単","押さえB",6,true,[[1],[o4,o5],[o2,o3,o4,o5]])
-    +'</div>'+liveBtn+'</article>';
+    +'<div class="betform trio"><div class="bethead"><span class="betlab"><span class="kind">3連複</span></span>'
+    +'<span class="points">5点</span></div>'
+    +formationHtml("3連複","",5,[[1],[o2,o3],[o2,o3,o4,o5]])+trioNote+'</div>'
+    +'<div class="betform tri"><div class="bethead"><span class="betlab"><span class="kind">3連単</span></span></div>'
+    +subRow("3連単","本線",6,[[1],[o2,o3],[o2,o3,o4,o5]])
+    +subRow("3連単","押さえA",6,[[o2,o3],[1],[o2,o3,o4,o5]])
+    +subRow("3連単","押さえB",6,[[1],[o4,o5],[o2,o3,o4,o5]])
+    +'</div></div>'+liveBtn+'</article>';
 }
 function indexChips(list,prefix){
   return '<div class="index" aria-label="目次">'+list.map(function(r){
