@@ -17,6 +17,7 @@
   --trio-ink:#0b4a7a; --trio-sub:#2c5a7c;
   --tri-bg:#ffe3c2; --tri-border:#e8590c; --tri-solid:#b84a06;
   --tri-ink:#8f3a05; --tri-sub:#7a4a26;
+  --skip-bg:#e2e8ec; --skip-line:#8fa3b0; --skip-solid:#495057;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#0d161d; --card:#16232e; --ink:#e8f0f5; --sub:#9db4c2; --line:#2a3d4a;
@@ -28,7 +29,8 @@
     --trio-bg:#102f47; --trio-border:#4dabf7; --trio-solid:#1971c2;
     --trio-ink:#a5d8ff; --trio-sub:#b8d4e8;
     --tri-bg:#3a2410; --tri-border:#ffa94d; --tri-solid:#d9480f;
-    --tri-ink:#ffd8a8; --tri-sub:#e8c9a8; }
+    --tri-ink:#ffd8a8; --tri-sub:#e8c9a8;
+    --skip-bg:#212d36; --skip-line:#5d7282; --skip-solid:#5d7282; }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -95,6 +97,11 @@ nav.tabs button small{display:block; font-size:11px; font-weight:600; opacity:.8
 .rbadge.A{background:var(--a-bg); color:var(--a)}
 .rbadge.B{background:var(--b-bg); color:var(--b)}
 .rbadge.C{background:var(--c-bg); color:var(--c)}
+.index a.skip{background:var(--skip-bg); border:1.5px dashed var(--skip-line); color:var(--sub)}
+.index a.skip .rbadge{background:var(--c-bg); color:var(--sub)}
+.skipmark{display:inline-flex; align-items:center; gap:3px; flex:none;
+  font-size:11px; font-weight:900; line-height:1; padding:4px 7px;
+  border-radius:999px; background:var(--skip-solid); color:#fff}
 h2.venue{font-size:18px; margin:22px 2px 10px; scroll-margin-top:76px}
 h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px}
 .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
@@ -142,6 +149,21 @@ h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px
 .cancelbadge{font-size:26px; font-weight:900; letter-spacing:.06em; line-height:1.1;
   text-shadow:0 2px 6px rgba(0,0,0,.3)}
 .cancelnote{font-size:12.5px; font-weight:700; opacity:.95}
+/* 見送り（枠なりでない／見送り推奨／中止）: カード全体をグレーにし、
+   予想・買い目は白地のまま読める濃さを保つ */
+.card.skip{background:var(--skip-bg); border:2px dashed var(--skip-line); box-shadow:none}
+.card.skip .rank{background:var(--c-bg); color:var(--sub)}
+.card.skip .nextbadge{background:var(--skip-solid)}
+.card.skip .betform{background:var(--card); border-radius:12px; padding:10px 12px}
+.skipbanner{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px;
+  margin-top:10px; padding:12px 14px; border-radius:14px; color:#fff;
+  background:var(--skip-solid)}
+.skipbadge{display:inline-flex; align-items:center; gap:9px;
+  font-size:28px; font-weight:900; letter-spacing:.06em; line-height:1.1}
+.skipbadge .x{display:inline-flex; align-items:center; justify-content:center;
+  width:34px; height:34px; border-radius:50%; background:#fff; color:var(--skip-solid);
+  font-size:20px; font-weight:900; letter-spacing:0}
+.skipreason{font-size:13px; font-weight:800}
 .order{display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap; margin:12px 0 4px}
 .pick{text-align:center}
 .pick .mark{font-size:12px; color:var(--sub); font-weight:700; display:block; margin-bottom:3px}
@@ -303,7 +325,7 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
 </main>
 
 <footer>
-  <p>各カードの「展示情報」表示で確認状況が分かります。各レース締切の約15分前に公式直前情報を確認し、「展示情報：未確認」から「展示情報：チェック済み✅（枠なり）」または「展示情報：チェック済み✅（枠なりでない・見送り）」に更新します。三国は本日中止のため「展示情報：中止」です。体形（スロー／ダッシュ）は公式では分からないため未確認です。</p>
+  <p>グレーのカードと「✕ 見送り」チップは見送りレースです（展示が枠なりでない／危険判定が見送り推奨／中止。中止は「✕ 中止」と表示します）。各カードの「展示情報」表示で確認状況が分かります。各レース締切の約15分前に公式直前情報を確認し、「展示情報：未確認」から「展示情報：チェック済み✅（枠なり）」または「展示情報：チェック済み✅（枠なりでない・見送り）」に更新します。三国は本日中止のため「展示情報：中止」です。体形（スロー／ダッシュ）は公式では分からないため未確認です。</p>
   <p>スコアは場・コース・階級の3着内率（件数で寄せ）＋全国勝率・今節評価・平均STで計算（重みは仮置き・未検証）。オッズとモーターは使っていません。ランクS/A/B/Cも仮置き基準です。</p>
   <p>買い目はフォーメーション表記です。3連複は1-②③-②③④⑤の5点（本線3点・押さえ2点の内訳は各カードに併記）、3連単は全12点（本線1-②③-②③④⑤の6点＋押さえ6点）です。押さえは2パターン用意しています。Aパターンは②③-1-②③④⑤の6点、Bパターンは1-④⑤-②③④⑤の6点です。競艇場や組み合わせの傾向をデータで見ながら、レースごとにパターンを使い分けていきます。消しはどちらにも買っていません。資金繰りの買い方は今まで通り3連複5点のみです。</p>
 <p>各カード下のライブ配信ボタンは、その場の公式YouTubeチャンネルへ飛びます（開催中はライブ配信が表示されます）。配信には遅延があるので、投票は締切時刻を基準にしてください。</p>
@@ -354,6 +376,18 @@ function tenjiStatus(r){
   if(s==="枠なりでない") return {cls:"tenji-ng", label:"展示情報：チェック済み✅（枠なりでない・見送り）"};
   if(s) return {cls:"tenji-ok", label:"展示情報：チェック済み✅（"+s+"）"};
   return {cls:"tenji-wait", label:"展示情報：未確認"};
+}
+/* 見送り判定（データ駆動）: 中止／展示が枠なりでない／危険判定が見送り推奨。
+   TENJI に「枠なりでない」を足せば、そのレースも自動で見送り表示になる */
+function skipInfo(r){
+  if(r.venue==="三国") return {label:"中止", reason:"本日中止"};
+  var reasons=[];
+  var s=TENJI[r.venue+r.race];
+  if(s && (s.indexOf("枠なりでない")>=0 || s.indexOf("見送り")>=0))
+    reasons.push("展示が枠なりでない");
+  if(r.danger==="見送り推奨") reasons.push("危険判定：見送り推奨");
+  if(reasons.length) return {label:"見送り", reason:reasons.join("／")};
+  return null;
 }
 (function(){
   var target=RACES.filter(function(r){return r.venue!=="三国";});
@@ -494,11 +528,19 @@ function card(r,prefix,isNext){
       ? '<span class="nextbadge">次の締切・あと'+left+'</span>'
       : '<span class="soonbadge'+(mins<=15?' urgent':'')+'">締切まであと'+left+'</span>';
   }
-  return '<article class="card'+(hit?' hit':'')+(cancel?' cancelled':'')+(isNext?' next':'')+'" id="'+id+'">'
+  var skip=skipInfo(r);
+  var skipBanner=(skip && !cancel)
+    ? '<div class="skipbanner" role="status">'
+      +'<span class="skipbadge"><span class="x" aria-hidden="true">✕</span>見送り</span>'
+      +'<span class="skipreason">'+esc(skip.reason)+'のため買いません</span>'
+      +'</div>'
+    : "";
+  return '<article class="card'+(hit?' hit':'')+(cancel?' cancelled':'')+(skip?' skip':'')+(isNext?' next':'')+'" id="'+id+'">'
     +'<div class="chead"><span class="place">'+esc(r.venue)+' '+r.race+'R</span>'
     +'<span class="dead">締切 '+r.deadline+'</span>'
     +'<span class="rank '+r.rank+'">'+r.rank+' <small>('+r.pts+'点)</small></span></div>'
     +cancel
+    +skipBanner
     +hit
     +'<div class="statusrow">'+soonBadge+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+fund+'</div>'
     +'<div class="order">'+order+'</div>'
@@ -517,9 +559,14 @@ function card(r,prefix,isNext){
 }
 function indexChips(list,prefix){
   return '<div class="index" aria-label="目次">'+list.map(function(r){
-    return '<a href="#'+prefix+"-"+r.venue+r.race+'" aria-label="'+r.rank+'ランク '+esc(r.venue)+r.race+'R 締切'+r.deadline+'">'
+    var skip=skipInfo(r);
+    return '<a href="#'+prefix+"-"+r.venue+r.race+'"'+(skip?' class="skip"':'')
+      +' aria-label="'+r.rank+'ランク '+esc(r.venue)+r.race+'R 締切'+r.deadline
+      +(skip?' '+skip.label+'（'+skip.reason+'）':'')+'">'
       +'<span class="rbadge '+r.rank+'" aria-hidden="true">'+r.rank+'</span>'
-      +esc(r.venue)+r.race+'R <span class="t">'+r.deadline+'</span></a>';
+      +esc(r.venue)+r.race+'R <span class="t">'+r.deadline+'</span>'
+      +(skip?'<span class="skipmark" aria-hidden="true">✕ '+skip.label+'</span>':'')
+      +'</a>';
   }).join("")+'</div>';
 }
 function renderList(el,list,prefix,emptyMsg,leadHtml){
@@ -549,12 +596,12 @@ function renderSoonDone(){
   document.getElementById("cnt-done").textContent=done.length+"レース";
   var soonLead=soon.length
     ? '<div class="sectionlead">次の締切は <b>'+esc(soon[0].venue)+' '+soon[0].race+'R（'+soon[0].deadline+'）</b>'
-      +'<span class="sub">現在時刻以降に締切が来るレースを締切順に表示しています。締切を過ぎたレースは「確定」タブへ移ります。</span></div>'
+      +'<span class="sub">現在時刻以降に締切が来るレースを締切順に表示しています。締切を過ぎたレースは「確定」タブへ移ります。グレーのカードと「✕ 見送り」チップは見送りレースです。</span></div>'
     : "";
   renderList(document.getElementById("view-soon"),soon,"soon",
     "本日のレースはすべて締切を過ぎました。結果は「確定」タブで確認してください。",soonLead);
   var doneLead='<div class="sectionlead">確定したレース <b>'+done.length+'レース</b>'
-    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を締切順に表示しています。</span></div>';
+    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を締切順に表示しています。グレーのカードと「✕ 見送り」チップは見送りレースです。</span></div>';
   renderList(document.getElementById("view-done"),done,"done",
     "まだ締切を過ぎたレースはありません。",doneLead);
 }
@@ -567,7 +614,9 @@ setInterval(function(){
   if(sig!==soonDoneSig) renderSoonDone();
 },30000);
 var sa=RACES.filter(function(r){return r.rank==="S"||r.rank==="A";});
-renderList(document.getElementById("view-sa"),sa,"sa");
+renderList(document.getElementById("view-sa"),sa,"sa","",
+  '<div class="sectionlead">S・Aランク <b>'+sa.length+'レース</b>'
+  +'<span class="sub">展示で枠なりでないレースは、グレーのカードと「✕ 見送り」チップで見送り表示になります。</span></div>');
 
 var venues=[];
 RACES.forEach(function(r){ if(venues.indexOf(r.venue)<0) venues.push(r.venue); });
