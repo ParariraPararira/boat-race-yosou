@@ -375,7 +375,8 @@ var TENJI = {
   "尼崎8": "枠なり",
   "宮島11": "枠なり",
   "常滑11": "枠なり",
-  "尼崎10": "枠なり"
+  "尼崎10": "枠なり",
+  "宮島12": "枠なり"
 };
 function tenjiStatus(r){
   if(r.venue==="三国") return {cls:"tenji-cancel", label:"展示情報：中止"};
@@ -449,6 +450,9 @@ function card(r,prefix,isNext){
   var risk = r.risk==="あり"
     ? '<span class="j-risk">消しリスク あり（⑤との差 '+r.diff+'点）</span>'
     : '<span class="j-norisk">消しリスク なし（⑤との差 '+r.diff+'点）</span>';
+  var windNote = (r.venue==="宮島" && r.race===12)
+    ? '<span class="j-warn">風速5m・1号艇注意</span>'
+    : '';
   var o2=r.order[1], o3=r.order[2], o4=r.order[3], o5=r.order[4];
   /* 買い目はフォーメーション表記（投票画面でそのまま選べる形）。
      3連複 1-②③-②③④⑤=5点／3連単本線 1-②③-②③④⑤=6点
@@ -567,7 +571,7 @@ function card(r,prefix,isNext){
     +'<div class="statusrow">'+soonBadge+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+fund+'</div>'
     +'<div class="order">'+order+'</div>'
     +'<p class="boat1name">1号艇 '+esc(r.boat1)+' ／ 消し '+r.cut+'号艇 '+esc(r.cut_name)+'</p>'
-    +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+'</div>'
+    +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+windNote+'</div>'
     +'<p class="reason">'+esc(r.reason)+'</p>'
     +'<div class="bets">'
     +'<div class="betform trio"><div class="bethead"><span class="betlab"><span class="kind">3連複</span></span>'
