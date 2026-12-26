@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ボートレース予想 2026-12-26</title>
+<style>
+:root{
+  --bg:#eef3f6; --card:#ffffff; --ink:#14232e; --sub:#5b6f7c; --line:#d8e2e8;
+  --navy:#0b3a5c; --navy2:#0e5a8a; --accent:#e8590c;
+  --s:#b8860b; --s-bg:#fdf3d7; --a:#c2255c; --a-bg:#fde8f0;
+  --b:#1971c2; --b-bg:#e3f0fb; --c:#5b6f7c; --c-bg:#e9eef1;
+  --danger:#c92a2a; --danger-bg:#fdecec; --warn:#b25e09; --warn-bg:#fdf0dd;
+  --ok:#2b8a3e; --ok-bg:#e4f5e8; --chip:#eef3f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d161d; --card:#16232e; --ink:#e8f0f5; --sub:#9db4c2; --line:#2a3d4a;
+    --navy:#0e4d78; --navy2:#2b8ac4; --chip:#1e303d;
+    --s:#f2c94c; --s-bg:#3a2f10; --a:#f783ac; --a-bg:#3d1a29;
+    --b:#74c0fc; --b-bg:#16324a; --c:#9db4c2; --c-bg:#22333f;
+    --danger:#ff8787; --danger-bg:#3d1c1c; --warn:#ffb35c; --warn-bg:#3a2a12;
+    --ok:#69db7c; --ok-bg:#17351e; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:15px; line-height:1.55;}
+.wrap{max-width:880px; margin:0 auto; padding:0 12px calc(136px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+header.top{background:linear-gradient(160deg,var(--navy),var(--navy2)); color:#fff;
+  padding:18px 16px 14px; border-radius:0 0 18px 18px; margin:0 -12px;}
+header.top .date{font-size:13px; opacity:.85; letter-spacing:.04em}
+header.top h1{margin:2px 0 8px; font-size:24px; line-height:1.3}
+header.top .lead{font-size:13px; opacity:.92; margin:0}
+.stats{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.stat{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
+  border-radius:10px; padding:6px 10px; font-size:13px}
+.stat b{font-size:16px}
+.bank{margin:14px 0 4px; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:12px 14px; font-size:13.5px}
+.bank b{font-size:17px}
+.bank .note{color:var(--sub); font-size:12.5px; display:block; margin-top:2px}
+nav.tabs{position:sticky; top:0; z-index:20; display:flex; gap:6px;
+  background:var(--bg); padding:10px 0 8px; margin:0 -2px}
+nav.tabs button{flex:1; min-height:46px; border:1px solid var(--line); border-radius:12px;
+  background:var(--card); color:var(--sub); font-size:15px; font-weight:700; cursor:pointer;
+  font-family:inherit; padding:6px 2px}
+nav.tabs button[aria-selected="true"]{background:var(--navy); color:#fff; border-color:var(--navy)}
+nav.tabs button small{display:block; font-size:11px; font-weight:600; opacity:.85}
+.index{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 14px}
+.index a{display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:4px 10px;
+  background:var(--card); border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); text-decoration:none; font-size:13px; font-weight:600}
+.index a .t{color:var(--sub); font-weight:500; font-size:12px}
+.rdot{width:9px;height:9px;border-radius:50%;flex:none}
+h2.venue{font-size:18px; margin:22px 2px 10px; scroll-margin-top:76px}
+h2.venue .cnt{font-size:13px; color:var(--sub); font-weight:600; margin-left:6px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:14px; margin:0 0 12px; scroll-margin-top:76px}
+.card:target{outline:2px solid var(--accent); outline-offset:2px}
+.chead{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.chead .place{font-size:19px; font-weight:800}
+.chead .dead{color:var(--sub); font-size:13px; font-weight:600}
+.rank{margin-left:auto; font-weight:800; font-size:15px; padding:3px 12px; border-radius:999px}
+.rank small{font-weight:600; font-size:11.5px}
+.rank.S{background:var(--s-bg); color:var(--s)}
+.rank.A{background:var(--a-bg); color:var(--a)}
+.rank.B{background:var(--b-bg); color:var(--b)}
+.rank.C{background:var(--c-bg); color:var(--c)}
+.fund{display:inline-block; margin-top:8px; font-size:12px; font-weight:700;
+  padding:2px 9px; border-radius:999px; background:var(--ok-bg); color:var(--ok)}
+.fund.out{background:var(--c-bg); color:var(--sub)}
+.statusrow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px}
+.statusrow .fund{margin-top:0; padding:5px 11px}
+.tenji{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:800;
+  padding:5px 12px; border-radius:999px; border:1.5px solid}
+.tenji-wait{background:var(--warn-bg); color:var(--warn); border-color:var(--warn); border-style:dashed}
+.tenji-ok{background:var(--ok-bg); color:var(--ok); border-color:var(--ok)}
+.tenji-ng{background:var(--danger-bg); color:var(--danger); border-color:var(--danger)}
+.tenji-cancel{background:var(--c-bg); color:var(--sub); border-color:var(--line)}
+.card.hit{border:2px solid #f08c00; box-shadow:0 6px 20px rgba(240,140,0,.35)}
+.hitbanner{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+  margin-top:10px; padding:12px 14px; border-radius:14px; color:#fff;
+  background:linear-gradient(120deg,#d6336c,#e8590c 55%,#f08c00)}
+.hitbadge{font-size:26px; font-weight:900; letter-spacing:.02em; line-height:1.1;
+  text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hitbadge .target{display:inline-block; animation:hitpop 1.4s ease-in-out infinite}
+@keyframes hitpop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion: reduce){ .hitbadge .target{animation:none} }
+.hitresult{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700}
+.hitpay{display:inline-flex; align-items:baseline; gap:6px}
+.hitpay small{font-size:13px; font-weight:800; opacity:.95}
+.hitpay b{font-size:28px; font-weight:900; line-height:1; letter-spacing:.01em;
+  text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hitnote{font-size:11.5px; font-weight:600; opacity:.9; width:100%}
+.card.cancelled{border:2px dashed var(--sub)}
+.cancelbanner{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px;
+  margin-top:10px; padding:12px 14px; border-radius:14px; color:#fff;
+  background:repeating-linear-gradient(135deg,#495057 0 14px,#3d444b 14px 28px)}
+.cancelbadge{font-size:26px; font-weight:900; letter-spacing:.06em; line-height:1.1;
+  text-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cancelnote{font-size:12.5px; font-weight:700; opacity:.95}
+.order{display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap; margin:12px 0 4px}
+.pick{text-align:center}
+.pick .mark{font-size:12px; color:var(--sub); font-weight:700; display:block; margin-bottom:3px}
+.boat{display:inline-flex; align-items:center; justify-content:center;
+  width:40px; height:40px; border-radius:10px; font-size:19px; font-weight:800;
+  border:1.5px solid rgba(0,0,0,.18)}
+.boat.big{width:46px;height:46px;font-size:22px}
+.b1{background:#fff;color:#111}.b2{background:#222;color:#fff}.b3{background:#e03131;color:#fff}
+.b4{background:#1971c2;color:#fff}.b5{background:#f7d117;color:#111}.b6{background:#2f9e44;color:#fff}
+.pick.cut .boat{opacity:.45}
+.pick.cut .mark{color:var(--danger)}
+.boat1name{font-size:12.5px; color:var(--sub); margin:2px 0 0}
+.judge{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0}
+.judge span{font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:999px}
+.j-normal{background:var(--ok-bg); color:var(--ok)}
+.j-warn{background:var(--warn-bg); color:var(--warn)}
+.j-danger{background:var(--danger-bg); color:var(--danger)}
+.j-risk{background:var(--danger-bg); color:var(--danger)}
+.j-norisk{background:var(--c-bg); color:var(--sub)}
+.reason{font-size:12.5px; color:var(--sub); margin:6px 0 0}
+.bets{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;
+  display:grid; grid-template-columns:1fr; gap:8px}
+@media (min-width:640px){ .bets{grid-template-columns:1fr 1fr} }
+.betrow{display:flex; align-items:flex-start; gap:8px}
+.betrow .lab{flex:none; width:112px; font-size:12px; white-space:nowrap; font-weight:700; color:var(--sub); padding-top:5px}
+.bets details{grid-column:1/-1; border-top:1px dashed var(--line); padding-top:4px}
+.bets summary{min-height:40px; display:flex; align-items:center; cursor:pointer;
+  font-size:13px; font-weight:700; color:var(--navy2); list-style-position:outside}
+.cands{display:grid; gap:6px; padding:2px 0 4px}
+@media (min-width:640px){ .cands{grid-template-columns:1fr 1fr} }
+.cand{display:flex; align-items:center; gap:8px}
+.cand .clab{flex:none; width:112px; font-size:12px; font-weight:700; color:var(--sub)}
+.combos{display:flex; flex-wrap:wrap; gap:5px}
+.combo{display:inline-flex; align-items:center; gap:2px; background:var(--chip);
+  border-radius:8px; padding:3px 6px}
+.combo i{font-style:normal; display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px; border-radius:5px; font-size:13px; font-weight:800;
+  border:1px solid rgba(0,0,0,.15)}
+.combo em{font-style:normal; color:var(--sub); font-size:11px}
+footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
+.hidden{display:none}
+.livebtn{display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; margin-top:12px; padding:10px 14px;
+  border:1.5px solid var(--navy2); border-radius:12px; background:var(--card);
+  color:var(--navy2); font-size:15px; font-weight:800; text-decoration:none}
+.livebtn:active{background:var(--chip)}
+.livedot{width:9px; height:9px; border-radius:50%; background:#e03131; flex:none;
+  animation:livepulse 1.6s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){ .livedot{animation:none} }
+.votebar{position:fixed; left:0; right:0; bottom:0; z-index:30;
+  background:var(--bg); border-top:1px solid var(--line);
+  padding:10px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+@supports (backdrop-filter: blur(8px)){
+  .votebar{background:color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter:blur(8px)}
+}
+.votebar a{display:flex; align-items:center; justify-content:center;
+  max-width:856px; margin:0 auto; min-height:52px; border-radius:14px;
+  background:var(--accent); color:#fff; font-size:17px; font-weight:800;
+  text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.votebar a:active{filter:brightness(.94)}
+.votebar small{display:block; text-align:center; color:var(--sub);
+  font-size:11px; margin-top:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="date">2026年12月26日（土）</div>
+  <h1>今日の予想｜1号艇A1レース 全38レース</h1>
+  <p class="lead">①は1号艇固定、②〜⑤はスコア順、消しは最下位。枠なり前提の予想です。</p>
+  <div class="stats">
+    <span class="stat">S <b>4</b></span><span class="stat">A <b>15</b></span>
+    <span class="stat">B <b>10</b></span><span class="stat">C <b>9</b></span>
+    <span class="stat">S・A 合計 <b>19レース</b></span>
+    <span class="stat" id="tenji-stat">展示チェック済み <b>0 / 35</b></span>
+  </div>
+</header>
+
+<div class="bank">
+  資金繰り残高 <b>1,810円</b>（3,000円開始・仮計算、舟券は買っていません）
+  <span class="note">買う扱いは S・Aランクで展示で枠なり確認済みのレースだけ、3連複5点×1口＝500円。B・C、見送り推奨、枠なりでない、展示未確認は買いません。残高500円未満でその日終了。</span>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="予想の表示切り替え">
+  <button role="tab" id="tab-sa" aria-selected="true" data-view="sa">S・A<small>19レース</small></button>
+  <button role="tab" id="tab-all" aria-selected="false" data-view="all">全レース<small>締切順・38</small></button>
+  <button role="tab" id="tab-venue" aria-selected="false" data-view="venue">場ごと<small>13場</small></button>
+</nav>
+
+<main>
+  <section id="view-sa" aria-label="S・Aランクの予想"></section>
+  <section id="view-all" class="hidden" aria-label="全レース締切順の予想"></section>
+  <section id="view-venue" class="hidden" aria-label="場ごとの予想"></section>
+</main>
+
+<footer>
+  <p>各カードの「展示情報」表示で確認状況が分かります。各レース締切の約15分前に公式直前情報を確認し、「展示情報：未確認」から「展示情報：チェック済み✅（枠なり）」または「展示情報：チェック済み✅（枠なりでない・見送り）」に更新します。三国は本日中止のため「展示情報：中止」です。体形（スロー／ダッシュ）は公式では分からないため未確認です。</p>
+  <p>スコアは場・コース・階級の3着内率（件数で寄せ）＋全国勝率・今節評価・平均STで計算（重みは仮置き・未検証）。オッズとモーターは使っていません。ランクS/A/B/Cも仮置き基準です。</p>
+  <p>3連単の押さえAは②③1着・①2着の形、押さえB（検証中）は①1着・④⑤2着・②③3着の4点＋浮いた2点の候補1〜4です。消しはどちらにも買っていません。資金繰りの買い方は今まで通り3連複5点のみです。</p>
+<p>各カード下のライブ配信ボタンは、その場の公式YouTubeチャンネルへ飛びます（開催中はライブ配信が表示されます）。配信には遅延があるので、投票は締切時刻を基準にしてください。</p>
+</footer>
+</div>
+
+<div class="votebar">
+  <a href="https://spweb.brtb.jp/" target="_blank" rel="noopener">投票サイトで投票する</a>
+  <small>公式投票サイト｜舟券の購入は20歳になってから</small>
+</div>
+
+<script>
+var RACES = [{"venue": "三国", "race": 1, "deadline": "08:47", "order": [1, 2, 3, 5, 6], "cut": 4, "rank": "C", "pts": -1, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 6号艇5.77；1号艇全国5.58は低め；消し4号艇の今節評価+3.00は良い", "risk": "なし", "diff": "2.2", "fund": "対象外", "trio_main": ["1-2-3", "1-2-5", "1-2-6"], "trio_hedge": ["1-3-5", "1-3-6"], "tri_main": ["1-2-3", "1-2-5", "1-2-6", "1-3-2", "1-3-5", "1-3-6"], "tri_hedge": ["2-1-3", "2-1-5", "2-1-6", "3-1-2", "3-1-5", "3-1-6"], "boat1": "佐藤 大佑", "cut_name": "原田 朱理"}, {"venue": "徳山", "race": 2, "deadline": "09:01", "order": [1, 3, 2, 6, 4], "cut": 5, "rank": "A", "pts": 3, "danger": "押さえ厚め", "reason": "相手にA1が1艇(6号艇)；消しリスクあり（消し5号艇B1・全国4.14・土台率25.1%(243件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "17.6", "fund": "対象候補", "trio_main": ["1-2-3", "1-3-6", "1-3-4"], "trio_hedge": ["1-2-6", "1-2-4"], "tri_main": ["1-3-2", "1-3-6", "1-3-4", "1-2-3", "1-2-6", "1-2-4"], "tri_hedge": ["3-1-2", "3-1-6", "3-1-4", "2-1-3", "2-1-6", "2-1-4"], "boat1": "北中 元樹", "cut_name": "伊藤 尚汰"}, {"venue": "徳山", "race": 4, "deadline": "09:53", "order": [1, 2, 3, 4, 5], "cut": 6, "rank": "A", "pts": 3, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "17.4", "fund": "対象候補", "trio_main": ["1-2-3", "1-2-4", "1-2-5"], "trio_hedge": ["1-3-4", "1-3-5"], "tri_main": ["1-2-3", "1-2-4", "1-2-5", "1-3-2", "1-3-4", "1-3-5"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-5", "3-1-2", "3-1-4", "3-1-5"], "boat1": "重成 一人", "cut_name": "福島 陽子"}, {"venue": "三国", "race": 5, "deadline": "10:33", "order": [1, 4, 2, 3, 5], "cut": 6, "rank": "B", "pts": 0, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 4号艇7.10；相手にA1が1艇(4号艇)", "risk": "なし", "diff": "22.1", "fund": "対象外", "trio_main": ["1-2-4", "1-3-4", "1-2-3"], "trio_hedge": ["1-4-5", "1-2-5"], "tri_main": ["1-4-2", "1-4-3", "1-4-5", "1-2-4", "1-2-3", "1-2-5"], "tri_hedge": ["4-1-2", "4-1-3", "4-1-5", "2-1-4", "2-1-3", "2-1-5"], "boat1": "赤羽 克也", "cut_name": "横井 健太"}, {"venue": "福岡", "race": 1, "deadline": "10:47", "order": [1, 2, 3, 4, 5], "cut": 6, "rank": "S", "pts": 4, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "26.4", "fund": "対象候補", "trio_main": ["1-2-3", "1-2-4", "1-2-5"], "trio_hedge": ["1-3-4", "1-3-5"], "tri_main": ["1-2-3", "1-2-4", "1-2-5", "1-3-2", "1-3-4", "1-3-5"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-5", "3-1-2", "3-1-4", "3-1-5"], "boat1": "馬袋 義則", "cut_name": "小紫 凌久"}, {"venue": "宮島", "race": 5, "deadline": "12:01", "order": [1, 2, 3, 4, 6], "cut": 5, "rank": "B", "pts": 0, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 6号艇5.98；1号艇全国5.77は低め；消しリスクあり（消し5号艇B1・全国4.50・土台率33.3%(267件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "8.0", "fund": "対象外", "trio_main": ["1-2-3", "1-2-4", "1-3-4"], "trio_hedge": ["1-2-6", "1-3-6"], "tri_main": ["1-2-3", "1-2-4", "1-2-6", "1-3-2", "1-3-4", "1-3-6"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-6", "3-1-2", "3-1-4", "3-1-6"], "boat1": "津田 陸翔", "cut_name": "西村 豪洋"}, {"venue": "住之江", "race": 1, "deadline": "12:02", "order": [1, 4, 3, 2, 5], "cut": 6, "rank": "B", "pts": 0, "danger": "見送り推奨", "reason": "全国勝率が1号艇より上の艇: 4号艇6.92,5号艇6.60", "risk": "なし", "diff": "23.3", "fund": "対象外", "trio_main": ["1-3-4", "1-2-4", "1-2-3"], "trio_hedge": ["1-4-5", "1-3-5"], "tri_main": ["1-4-3", "1-4-2", "1-4-5", "1-3-4", "1-3-2", "1-3-5"], "tri_hedge": ["4-1-3", "4-1-2", "4-1-5", "3-1-4", "3-1-2", "3-1-5"], "boat1": "今井 美亜", "cut_name": "山下 夏鈴"}, {"venue": "尼崎", "race": 5, "deadline": "12:37", "order": [1, 4, 2, 3, 6], "cut": 5, "rank": "A", "pts": 2, "danger": "押さえ厚め", "reason": "消しリスクあり（消し5号艇B1・全国4.32・土台率31.5%(108件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "3.6", "fund": "対象候補", "trio_main": ["1-2-4", "1-3-4", "1-2-3"], "trio_hedge": ["1-4-6", "1-2-6"], "tri_main": ["1-4-2", "1-4-3", "1-4-6", "1-2-4", "1-2-3", "1-2-6"], "tri_hedge": ["4-1-2", "4-1-3", "4-1-6", "2-1-4", "2-1-3", "2-1-6"], "boat1": "渡邊 雄一郎", "cut_name": "藤井 徹"}, {"venue": "平和島", "race": 5, "deadline": "12:40", "order": [1, 2, 4, 3, 6], "cut": 5, "rank": "A", "pts": 2, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "8.9", "fund": "対象候補", "trio_main": ["1-2-4", "1-2-3", "1-3-4"], "trio_hedge": ["1-2-6", "1-4-6"], "tri_main": ["1-2-4", "1-2-3", "1-2-6", "1-4-2", "1-4-3", "1-4-6"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-6", "4-1-2", "4-1-3", "4-1-6"], "boat1": "松下 一也", "cut_name": "芝田 京介"}, {"venue": "尼崎", "race": 7, "deadline": "13:33", "order": [1, 3, 2, 4, 5], "cut": 6, "rank": "B", "pts": 0, "danger": "見送り推奨", "reason": "全国勝率が1号艇より上の艇: 3号艇7.84；相手にA1が1艇(3号艇)", "risk": "なし", "diff": "18.7", "fund": "対象外", "trio_main": ["1-2-3", "1-3-4", "1-3-5"], "trio_hedge": ["1-2-4", "1-2-5"], "tri_main": ["1-3-2", "1-3-4", "1-3-5", "1-2-3", "1-2-4", "1-2-5"], "tri_hedge": ["3-1-2", "3-1-4", "3-1-5", "2-1-3", "2-1-4", "2-1-5"], "boat1": "飯山 泰", "cut_name": "角浜 修"}, {"venue": "尼崎", "race": 8, "deadline": "14:00", "order": [1, 4, 3, 2, 5], "cut": 6, "rank": "S", "pts": 4, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "28.5", "fund": "対象候補", "trio_main": ["1-3-4", "1-2-4", "1-2-3"], "trio_hedge": ["1-4-5", "1-3-5"], "tri_main": ["1-4-3", "1-4-2", "1-4-5", "1-3-4", "1-3-2", "1-3-5"], "tri_hedge": ["4-1-3", "4-1-2", "4-1-5", "3-1-4", "3-1-2", "3-1-5"], "boat1": "前田 翔", "cut_name": "小坂 風太"}, {"venue": "三国", "race": 12, "deadline": "14:27", "order": [1, 2, 3, 4, 5], "cut": 6, "rank": "A", "pts": 3, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "29.1", "fund": "対象候補", "trio_main": ["1-2-3", "1-2-4", "1-3-4"], "trio_hedge": ["1-2-5", "1-3-5"], "tri_main": ["1-2-3", "1-2-4", "1-2-5", "1-3-2", "1-3-4", "1-3-5"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-5", "3-1-2", "3-1-4", "3-1-5"], "boat1": "須藤 博倫", "cut_name": "信濃 由行"}, {"venue": "宮島", "race": 11, "deadline": "14:49", "order": [1, 3, 4, 2, 5], "cut": 6, "rank": "A", "pts": 2, "danger": "押さえ厚め", "reason": "相手にA1が1艇(3号艇)；消しリスクあり（消し6号艇A2・全国6.32・土台率21.9%(128件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "14.5", "fund": "対象候補", "trio_main": ["1-3-4", "1-2-3", "1-3-5"], "trio_hedge": ["1-2-4", "1-4-5"], "tri_main": ["1-3-4", "1-3-2", "1-3-5", "1-4-3", "1-4-2", "1-4-5"], "tri_hedge": ["3-1-4", "3-1-2", "3-1-5", "4-1-3", "4-1-2", "4-1-5"], "boat1": "大峯 豊", "cut_name": "吉田 俊彦"}, {"venue": "常滑", "race": 11, "deadline": "15:07", "order": [1, 3, 2, 4, 5], "cut": 6, "rank": "C", "pts": -1, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 3号艇6.45；相手にA1が1艇(3号艇)；消しリスクあり（消し6号艇B1・全国5.40・土台率17.5%(228件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "12.1", "fund": "対象外", "trio_main": ["1-2-3", "1-3-4", "1-3-5"], "trio_hedge": ["1-2-4", "1-2-5"], "tri_main": ["1-3-2", "1-3-4", "1-3-5", "1-2-3", "1-2-4", "1-2-5"], "tri_hedge": ["3-1-2", "3-1-4", "3-1-5", "2-1-3", "2-1-4", "2-1-5"], "boat1": "澤田 尚也", "cut_name": "表 憲一"}, {"venue": "尼崎", "race": 10, "deadline": "15:12", "order": [1, 2, 3, 4, 5], "cut": 6, "rank": "C", "pts": -1, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 2号艇7.03；相手にA1が1艇(2号艇)；消し6号艇の平均ST0.13は速い；消しリスクあり（消し6号艇A2・全国5.52・土台率22.6%(53件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "11.7", "fund": "対象外", "trio_main": ["1-2-3", "1-2-4", "1-3-4"], "trio_hedge": ["1-2-5", "1-3-5"], "tri_main": ["1-2-3", "1-2-4", "1-2-5", "1-3-2", "1-3-4", "1-3-5"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-5", "3-1-2", "3-1-4", "3-1-5"], "boat1": "桑原 悠", "cut_name": "高倉 孝太"}, {"venue": "宮島", "race": 12, "deadline": "15:25", "order": [1, 3, 4, 2, 5], "cut": 6, "rank": "C", "pts": -1, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 4号艇6.94；相手にA1が1艇(4号艇)；消しリスクあり（消し6号艇A2・全国6.30・土台率21.9%(128件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "15.5", "fund": "対象外", "trio_main": ["1-3-4", "1-2-3", "1-2-4"], "trio_hedge": ["1-3-5", "1-4-5"], "tri_main": ["1-3-4", "1-3-2", "1-3-5", "1-4-3", "1-4-2", "1-4-5"], "tri_hedge": ["3-1-4", "3-1-2", "3-1-5", "4-1-3", "4-1-2", "4-1-5"], "boat1": "海野 康志郎", "cut_name": "平見 真彦"}, {"venue": "江戸川", "race": 11, "deadline": "15:29", "order": [1, 3, 2, 5, 6], "cut": 4, "rank": "B", "pts": 1, "danger": "押さえ厚め", "reason": "消しリスクあり（消し4号艇B1・全国4.74・土台率39.1%(386件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "3.6", "fund": "対象外", "trio_main": ["1-2-3", "1-3-5", "1-3-6"], "trio_hedge": ["1-2-5", "1-2-6"], "tri_main": ["1-3-2", "1-3-5", "1-3-6", "1-2-3", "1-2-5", "1-2-6"], "tri_hedge": ["3-1-2", "3-1-5", "3-1-6", "2-1-3", "2-1-5", "2-1-6"], "boat1": "石本 裕武", "cut_name": "高橋 直哉"}, {"venue": "平和島", "race": 11, "deadline": "15:34", "order": [1, 2, 3, 5, 4], "cut": 6, "rank": "B", "pts": 0, "danger": "見送り推奨", "reason": "全国勝率が1号艇より上の艇: 2号艇6.22；1号艇全国5.72は低め；消しリスクあり（消し6号艇A2・全国5.46・土台率29.2%(89件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "10.9", "fund": "対象外", "trio_main": ["1-2-3", "1-2-5", "1-2-4"], "trio_hedge": ["1-3-5", "1-3-4"], "tri_main": ["1-2-3", "1-2-5", "1-2-4", "1-3-2", "1-3-5", "1-3-4"], "tri_hedge": ["2-1-3", "2-1-5", "2-1-4", "3-1-2", "3-1-5", "3-1-4"], "boat1": "石田 章央", "cut_name": "大崎 翔"}, {"venue": "尼崎", "race": 11, "deadline": "15:38", "order": [1, 4, 5, 2, 3], "cut": 6, "rank": "B", "pts": 0, "danger": "押さえ厚め", "reason": "相手にA1が2艇(4,5号艇)；消しリスクあり（消し6号艇A2・全国5.09・土台率22.6%(53件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "25.1", "fund": "対象外", "trio_main": ["1-4-5", "1-2-4", "1-3-4"], "trio_hedge": ["1-2-5", "1-3-5"], "tri_main": ["1-4-5", "1-4-2", "1-4-3", "1-5-4", "1-5-2", "1-5-3"], "tri_hedge": ["4-1-5", "4-1-2", "4-1-3", "5-1-4", "5-1-2", "5-1-3"], "boat1": "辻 栄蔵", "cut_name": "中村 栄治"}, {"venue": "多摩川", "race": 12, "deadline": "15:45", "order": [1, 2, 3, 4, 5], "cut": 6, "rank": "C", "pts": -2, "danger": "見送り推奨", "reason": "全国勝率が1号艇より上の艇: 4号艇6.86；相手にA1が5艇(2,3,4,5,6号艇)；2・3号艇ともA1；消しリスクあり（消し6号艇A1・全国5.58・土台率33.3%(195件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "19.1", "fund": "対象外", "trio_main": ["1-2-3", "1-2-4", "1-3-4"], "trio_hedge": ["1-2-5", "1-3-5"], "tri_main": ["1-2-3", "1-2-4", "1-2-5", "1-3-2", "1-3-4", "1-3-5"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-5", "3-1-2", "3-1-4", "3-1-5"], "boat1": "井上 忠政", "cut_name": "坂本 雄紀"}, {"venue": "常滑", "race": 12, "deadline": "15:51", "order": [1, 3, 4, 5, 2], "cut": 6, "rank": "C", "pts": -2, "danger": "押さえ厚め", "reason": "全国勝率が1号艇より上の艇: 5号艇7.20；相手にA1が2艇(3,5号艇)；消しリスクあり（消し6号艇A2・全国5.70・土台率29.8%(171件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "15.1", "fund": "対象外", "trio_main": ["1-3-4", "1-3-5", "1-2-3"], "trio_hedge": ["1-4-5", "1-2-4"], "tri_main": ["1-3-4", "1-3-5", "1-3-2", "1-4-3", "1-4-5", "1-4-2"], "tri_hedge": ["3-1-4", "3-1-5", "3-1-2", "4-1-3", "4-1-5", "4-1-2"], "boat1": "松田 祐季", "cut_name": "森 智也"}, {"venue": "福岡", "race": 11, "deadline": "15:55", "order": [1, 2, 4, 3, 5], "cut": 6, "rank": "B", "pts": 0, "danger": "押さえ厚め", "reason": "消しリスクあり（消し6号艇A2・全国6.07・土台率18.3%(142件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "1.0", "fund": "対象外", "trio_main": ["1-2-4", "1-2-3", "1-3-4"], "trio_hedge": ["1-2-5", "1-4-5"], "tri_main": ["1-2-4", "1-2-3", "1-2-5", "1-4-2", "1-4-3", "1-4-5"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-5", "4-1-2", "4-1-3", "4-1-5"], "boat1": "渋谷 明憲", "cut_name": "木下 雄介"}, {"venue": "江戸川", "race": 12, "deadline": "16:00", "order": [1, 2, 3, 6, 4], "cut": 5, "rank": "A", "pts": 3, "danger": "押さえ厚め", "reason": "消しリスクあり（消し5号艇B2・全国5.03・土台率17.8%(73件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "19.1", "fund": "対象候補", "trio_main": ["1-2-3", "1-2-6", "1-2-4"], "trio_hedge": ["1-3-6", "1-3-4"], "tri_main": ["1-2-3", "1-2-6", "1-2-4", "1-3-2", "1-3-6", "1-3-4"], "tri_hedge": ["2-1-3", "2-1-6", "2-1-4", "3-1-2", "3-1-6", "3-1-4"], "boat1": "栗城 匠", "cut_name": "藤井 太雅"}, {"venue": "尼崎", "race": 12, "deadline": "16:05", "order": [1, 3, 4, 2, 5], "cut": 6, "rank": "A", "pts": 2, "danger": "通常", "reason": "相手にA1が1艇(3号艇)", "risk": "なし", "diff": "37.1", "fund": "対象候補", "trio_main": ["1-3-4", "1-2-3", "1-3-5"], "trio_hedge": ["1-2-4", "1-4-5"], "tri_main": ["1-3-4", "1-3-2", "1-3-5", "1-4-3", "1-4-2", "1-4-5"], "tri_hedge": ["3-1-4", "3-1-2", "3-1-5", "4-1-3", "4-1-2", "4-1-5"], "boat1": "赤岩 善生", "cut_name": "川村 正輝"}, {"venue": "平和島", "race": 12, "deadline": "16:06", "order": [1, 2, 3, 4, 5], "cut": 6, "rank": "C", "pts": -1, "danger": "見送り推奨", "reason": "相手にA1が5艇(2,3,4,5,6号艇)；2・3号艇ともA1；消しリスクあり（消し6号艇A1・全国6.00・土台率58.3%(60件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "4.3", "fund": "対象外", "trio_main": ["1-2-3", "1-2-4", "1-3-4"], "trio_hedge": ["1-2-5", "1-3-5"], "tri_main": ["1-2-3", "1-2-4", "1-2-5", "1-3-2", "1-3-4", "1-3-5"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-5", "3-1-2", "3-1-4", "3-1-5"], "boat1": "山下 大輝", "cut_name": "松山 将吾"}, {"venue": "福岡", "race": 12, "deadline": "16:23", "order": [1, 2, 4, 3, 5], "cut": 6, "rank": "B", "pts": 1, "danger": "押さえ厚め", "reason": "相手にA1が1艇(4号艇)；消しリスクあり（消し6号艇A2・全国5.63・土台率18.3%(142件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "19.2", "fund": "対象外", "trio_main": ["1-2-4", "1-2-3", "1-2-5"], "trio_hedge": ["1-3-4", "1-4-5"], "tri_main": ["1-2-4", "1-2-3", "1-2-5", "1-4-2", "1-4-3", "1-4-5"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-5", "4-1-2", "4-1-3", "4-1-5"], "boat1": "藤岡 俊介", "cut_name": "藤山 雅弘"}, {"venue": "住之江", "race": 11, "deadline": "17:05", "order": [1, 2, 4, 3, 5], "cut": 6, "rank": "A", "pts": 2, "danger": "押さえ厚め", "reason": "相手にA1が1艇(5号艇)；消しリスクあり（消し6号艇A2・全国5.27・土台率31.2%(199件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "29.2", "fund": "対象候補", "trio_main": ["1-2-4", "1-2-3", "1-2-5"], "trio_hedge": ["1-3-4", "1-4-5"], "tri_main": ["1-2-4", "1-2-3", "1-2-5", "1-4-2", "1-4-3", "1-4-5"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-5", "4-1-2", "4-1-3", "4-1-5"], "boat1": "井上 遥妃", "cut_name": "清埜 翔子"}, {"venue": "丸亀", "race": 7, "deadline": "18:04", "order": [1, 2, 6, 3, 4], "cut": 5, "rank": "A", "pts": 2, "danger": "押さえ厚め", "reason": "相手にA1が1艇(6号艇)；消しリスクあり（消し5号艇B1・全国3.59・土台率25.2%(333件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "10.2", "fund": "対象候補", "trio_main": ["1-2-6", "1-2-3", "1-2-4"], "trio_hedge": ["1-3-6", "1-4-6"], "tri_main": ["1-2-6", "1-2-3", "1-2-4", "1-6-2", "1-6-3", "1-6-4"], "tri_hedge": ["2-1-6", "2-1-3", "2-1-4", "6-1-2", "6-1-3", "6-1-4"], "boat1": "下條 雄太郎", "cut_name": "吉川 勇作"}, {"venue": "丸亀", "race": 8, "deadline": "18:33", "order": [1, 2, 4, 3, 5], "cut": 6, "rank": "S", "pts": 4, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "25.2", "fund": "対象候補", "trio_main": ["1-2-4", "1-2-3", "1-3-4"], "trio_hedge": ["1-2-5", "1-4-5"], "tri_main": ["1-2-4", "1-2-3", "1-2-5", "1-4-2", "1-4-3", "1-4-5"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-5", "4-1-2", "4-1-3", "4-1-5"], "boat1": "浜先 真範", "cut_name": "長嶺 真李愛"}, {"venue": "丸亀", "race": 9, "deadline": "19:04", "order": [1, 2, 4, 5, 3], "cut": 6, "rank": "S", "pts": 4, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "22.7", "fund": "対象候補", "trio_main": ["1-2-4", "1-2-5", "1-2-3"], "trio_hedge": ["1-4-5", "1-3-4"], "tri_main": ["1-2-4", "1-2-5", "1-2-3", "1-4-2", "1-4-5", "1-4-3"], "tri_hedge": ["2-1-4", "2-1-5", "2-1-3", "4-1-2", "4-1-5", "4-1-3"], "boat1": "大場 恒季", "cut_name": "深山 祐二"}, {"venue": "蒲郡", "race": 10, "deadline": "19:25", "order": [1, 2, 3, 4, 6], "cut": 5, "rank": "A", "pts": 3, "danger": "押さえ厚め", "reason": "消しリスクあり（消し5号艇B1・全国3.61・土台率29.7%(310件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "9.5", "fund": "対象候補", "trio_main": ["1-2-3", "1-2-4", "1-2-6"], "trio_hedge": ["1-3-4", "1-3-6"], "tri_main": ["1-2-3", "1-2-4", "1-2-6", "1-3-2", "1-3-4", "1-3-6"], "tri_hedge": ["2-1-3", "2-1-4", "2-1-6", "3-1-2", "3-1-4", "3-1-6"], "boat1": "佐藤 航", "cut_name": "吉永 浩則"}, {"venue": "丸亀", "race": 10, "deadline": "19:36", "order": [1, 2, 3, 5, 4], "cut": 6, "rank": "C", "pts": -2, "danger": "見送り推奨", "reason": "全国勝率が1号艇より上の艇: 3号艇7.23；相手にA1が3艇(2,3,5号艇)；2・3号艇ともA1", "risk": "なし", "diff": "14.3", "fund": "対象外", "trio_main": ["1-2-3", "1-2-5", "1-3-5"], "trio_hedge": ["1-2-4", "1-3-4"], "tri_main": ["1-2-3", "1-2-5", "1-2-4", "1-3-2", "1-3-5", "1-3-4"], "tri_hedge": ["2-1-3", "2-1-5", "2-1-4", "3-1-2", "3-1-5", "3-1-4"], "boat1": "新田 泰章", "cut_name": "竹腰 正樹"}, {"venue": "蒲郡", "race": 11, "deadline": "19:58", "order": [1, 4, 2, 3, 6], "cut": 5, "rank": "A", "pts": 2, "danger": "押さえ厚め", "reason": "相手にA1が1艇(4号艇)；消しリスクあり（消し5号艇B1・全国5.12・土台率29.7%(310件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "12.3", "fund": "対象候補", "trio_main": ["1-2-4", "1-3-4", "1-4-6"], "trio_hedge": ["1-2-3", "1-2-6"], "tri_main": ["1-4-2", "1-4-3", "1-4-6", "1-2-4", "1-2-3", "1-2-6"], "tri_hedge": ["4-1-2", "4-1-3", "4-1-6", "2-1-4", "2-1-3", "2-1-6"], "boat1": "小野 達哉", "cut_name": "齊藤 優"}, {"venue": "丸亀", "race": 11, "deadline": "20:07", "order": [1, 2, 4, 3, 5], "cut": 6, "rank": "C", "pts": -1, "danger": "見送り推奨", "reason": "全国勝率が1号艇より上の艇: 2号艇7.15,5号艇7.22；相手にA1が1艇(2号艇)；消し6号艇の平均ST0.13は速い", "risk": "なし", "diff": "34.1", "fund": "対象外", "trio_main": ["1-2-4", "1-2-3", "1-2-5"], "trio_hedge": ["1-3-4", "1-4-5"], "tri_main": ["1-2-4", "1-2-3", "1-2-5", "1-4-2", "1-4-3", "1-4-5"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-5", "4-1-2", "4-1-3", "4-1-5"], "boat1": "西丸 侑太朗", "cut_name": "宇野 弥生"}, {"venue": "大村", "race": 11, "deadline": "20:16", "order": [1, 3, 5, 2, 4], "cut": 6, "rank": "A", "pts": 2, "danger": "通常", "reason": "相手にA1が1艇(5号艇)", "risk": "なし", "diff": "17.3", "fund": "対象候補", "trio_main": ["1-3-5", "1-2-3", "1-3-4"], "trio_hedge": ["1-2-5", "1-4-5"], "tri_main": ["1-3-5", "1-3-2", "1-3-4", "1-5-3", "1-5-2", "1-5-4"], "tri_hedge": ["3-1-5", "3-1-2", "3-1-4", "5-1-3", "5-1-2", "5-1-4"], "boat1": "福来 剛", "cut_name": "喜多須 杏奈"}, {"venue": "蒲郡", "race": 12, "deadline": "20:30", "order": [1, 2, 4, 3, 5], "cut": 6, "rank": "B", "pts": 0, "danger": "押さえ厚め", "reason": "相手にA1が1艇(4号艇)；消しリスクあり（消し6号艇A2・全国6.20・土台率26.5%(132件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "0.3", "fund": "対象外", "trio_main": ["1-2-4", "1-2-3", "1-3-4"], "trio_hedge": ["1-2-5", "1-4-5"], "tri_main": ["1-2-4", "1-2-3", "1-2-5", "1-4-2", "1-4-3", "1-4-5"], "tri_hedge": ["2-1-4", "2-1-3", "2-1-5", "4-1-2", "4-1-3", "4-1-5"], "boat1": "平田 忠則", "cut_name": "濱崎 直矢"}, {"venue": "丸亀", "race": 12, "deadline": "20:38", "order": [1, 3, 2, 5, 4], "cut": 6, "rank": "A", "pts": 3, "danger": "通常", "reason": "大きな危険材料なし", "risk": "なし", "diff": "15.8", "fund": "対象候補", "trio_main": ["1-2-3", "1-3-5", "1-2-5"], "trio_hedge": ["1-3-4", "1-2-4"], "tri_main": ["1-3-2", "1-3-5", "1-3-4", "1-2-3", "1-2-5", "1-2-4"], "tri_hedge": ["3-1-2", "3-1-5", "3-1-4", "2-1-3", "2-1-5", "2-1-4"], "boat1": "大神 康司", "cut_name": "竹内 来"}, {"venue": "大村", "race": 12, "deadline": "20:45", "order": [1, 3, 2, 4, 6], "cut": 5, "rank": "A", "pts": 2, "danger": "押さえ厚め", "reason": "相手にA1が1艇(3号艇)；消しリスクあり（消し5号艇B1・全国4.65・土台率27.2%(397件)）→危険判定は最低でも押さえ厚め", "risk": "あり", "diff": "6.6", "fund": "対象候補", "trio_main": ["1-2-3", "1-3-4", "1-3-6"], "trio_hedge": ["1-2-4", "1-2-6"], "tri_main": ["1-3-2", "1-3-4", "1-3-6", "1-2-3", "1-2-4", "1-2-6"], "tri_hedge": ["3-1-2", "3-1-4", "3-1-6", "2-1-3", "2-1-4", "2-1-6"], "boat1": "田頭 実", "cut_name": "伊藤 玲奈"}];
+var MARKS = ["①","②","③","④","⑤"];
+var RANK_COLOR = {S:"#d9a406",A:"#c2255c",B:"#1971c2",C:"#8a9aa5"};
+var LIVE_URLS = {
+  "三国":"https://www.youtube.com/channel/UCu-yP6WJQ0zcx5nmWhxvJEg",
+  "徳山":"https://www.youtube.com/channel/UCqyq1Dav7D5ztEl_ierxsjw",
+  "福岡":"https://www.youtube.com/channel/UCgyb8el3rLkg8i0bEMboQhA",
+  "宮島":"https://www.youtube.com/channel/UCxvYC6PPCsy2_p0tGuvIv5w",
+  "住之江":"https://www.youtube.com/channel/UCW3AReETO-oDmEoE-m3i7dQ",
+  "尼崎":"https://www.youtube.com/channel/UC-vpH4QQKPwsqsbESOfNgZQ",
+  "平和島":"https://www.youtube.com/@pstarheiwajima",
+  "常滑":"https://www.youtube.com/@tokotan08?si=kq6F10VNF_azFSk8",
+  "江戸川":"https://www.youtube.com/channel/UCpNAwETM_vPV2Skumzc_KMA",
+  "多摩川":"https://www.youtube.com/channel/UC4lvZQUptR8m5VDSu49xCGQ",
+  "丸亀":"https://www.youtube.com/@boatrace129",
+  "蒲郡":"https://www.youtube.com/channel/UCZhuyNQgLORLjgl8hlA7uHw",
+  "大村":"https://www.youtube.com/channel/UC1ZE5z-vuh0wLdAPSpvnZ9g"
+};
+/* 展示情報の確認状態（レースごと）。確認したらここに1行足すだけ。
+   書き方: "福岡1": "枠なり"  /  "尼崎5": "枠なりでない"
+   書いていないレースは「展示情報：未確認」、三国は自動で「展示情報：中止」 */
+var TENJI = {
+  "徳山2": "枠なり",
+  "徳山4": "枠なり"
+};
+function tenjiStatus(r){
+  if(r.venue==="三国") return {cls:"tenji-cancel", label:"展示情報：中止"};
+  var s=TENJI[r.venue+r.race];
+  if(s==="枠なり") return {cls:"tenji-ok", label:"展示情報：チェック済み✅（枠なり）"};
+  if(s==="枠なりでない") return {cls:"tenji-ng", label:"展示情報：チェック済み✅（枠なりでない・見送り）"};
+  if(s) return {cls:"tenji-ok", label:"展示情報：チェック済み✅（"+s+"）"};
+  return {cls:"tenji-wait", label:"展示情報：未確認"};
+}
+(function(){
+  var target=RACES.filter(function(r){return r.venue!=="三国";});
+  var checked=target.filter(function(r){return !!TENJI[r.venue+r.race];}).length;
+  var el=document.getElementById("tenji-stat");
+  if(el) el.innerHTML="展示チェック済み <b>"+checked+" / "+target.length+"</b>";
+})();
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function boat(n,big){return '<span class="boat b'+n+(big?" big":"")+'">'+n+'</span>';}
+function combo(c){
+  var parts=c.split("-"), out='<span class="combo">';
+  for(var i=0;i<parts.length;i++){
+    if(i) out+='<em>-</em>';
+    out+='<i class="b'+parts[i]+'">'+parts[i]+'</i>';
+  }
+  return out+'</span>';
+}
+function combos(list){return '<div class="combos">'+list.map(combo).join("")+'</div>';}
+function judgeClass(d){
+  if(d==="見送り推奨") return "j-danger";
+  if(d==="押さえ厚め") return "j-warn";
+  return "j-normal";
+}
+function card(r,prefix){
+  var id=prefix+"-"+r.venue+r.race;
+  var order=r.order.map(function(n,i){
+    return '<div class="pick"><span class="mark">'+MARKS[i]+'</span>'+boat(n,i===0)+'</div>';
+  }).join("");
+  order+='<div class="pick cut"><span class="mark">消し</span>'+boat(r.cut)+'</div>';
+  var fund = r.fund==="対象候補"
+    ? '<span class="fund">資金繰り対象候補（枠なり確認で3連複5点 500円）</span>'
+    : '<span class="fund out">資金繰り対象外</span>';
+  var risk = r.risk==="あり"
+    ? '<span class="j-risk">消しリスク あり（⑤との差 '+r.diff+'点）</span>'
+    : '<span class="j-norisk">消しリスク なし（⑤との差 '+r.diff+'点）</span>';
+  var o2=r.order[1], o3=r.order[2], o4=r.order[3], o5=r.order[4];
+  var hedgeB=["1-"+o4+"-"+o2,"1-"+o5+"-"+o2,"1-"+o4+"-"+o3,"1-"+o5+"-"+o3];
+  var cands=[
+    [o2+"-1-"+o3, o3+"-1-"+o2],
+    [o2+"-1-"+o3, o2+"-1-"+o4],
+    [o3+"-1-"+o2, o3+"-1-"+o4],
+    [o2+"-1-"+o4, o3+"-1-"+o4]
+  ];
+  var liveUrl=LIVE_URLS[r.venue];
+  var liveBtn=liveUrl
+    ? '<a class="livebtn" href="'+liveUrl+'" target="_blank" rel="noopener">'
+      +'<span class="livedot" aria-hidden="true"></span>'+esc(r.venue)+' 公式ライブ配信を見る</a>'
+    : '';
+  var candHtml=cands.map(function(c,i){
+    return '<div class="cand"><span class="clab">候補'+(i+1)+'（2点）</span>'+combos(c)+'</div>';
+  }).join("");
+  var hit="";
+  if(r.venue==="徳山" && r.race===2){
+    hit='<div class="hitbanner" role="status">'
+      +'<span class="hitbadge"><span class="target" aria-hidden="true">🎯</span> 的中！</span>'
+      +'<span class="hitresult">結果 '+combo("1-2-6")+'</span>'
+      +'<span class="hitpay"><small>3連複 押さえ</small><b>¥510</b></span>'
+      +'<span class="hitpay"><small>3連単 本線</small><b>¥1,230</b></span>'
+      +'<span class="hitnote">払戻は100円あたり</span>'
+      +'</div>';
+  }
+  var cancel="";
+  if(r.venue==="三国"){
+    cancel='<div class="cancelbanner" role="status">'
+      +'<span class="cancelbadge">本日中止</span>'
+      +'<span class="cancelnote">三国の開催は本日中止になりました。予想は記録として残しています。</span>'
+      +'</div>';
+  }
+  var tenji=tenjiStatus(r);
+  return '<article class="card'+(hit?' hit':'')+(cancel?' cancelled':'')+'" id="'+id+'">'
+    +'<div class="chead"><span class="place">'+esc(r.venue)+' '+r.race+'R</span>'
+    +'<span class="dead">締切 '+r.deadline+'</span>'
+    +'<span class="rank '+r.rank+'">'+r.rank+' <small>('+r.pts+'点)</small></span></div>'
+    +cancel
+    +hit
+    +'<div class="statusrow"><span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+fund+'</div>'
+    +'<div class="order">'+order+'</div>'
+    +'<p class="boat1name">1号艇 '+esc(r.boat1)+' ／ 消し '+r.cut+'号艇 '+esc(r.cut_name)+'</p>'
+    +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+'</div>'
+    +'<p class="reason">'+esc(r.reason)+'</p>'
+    +'<div class="bets">'
+    +'<div class="betrow"><span class="lab">3連複 本線3点</span>'+combos(r.trio_main)+'</div>'
+    +'<div class="betrow"><span class="lab">3連複 押さえ2点</span>'+combos(r.trio_hedge)+'</div>'
+    +'<div class="betrow"><span class="lab">3連単 本線6点</span>'+combos(r.tri_main)+'</div>'
+    +'<div class="betrow"><span class="lab">3連単 押さえA6点</span>'+combos(r.tri_hedge)+'</div>'
+    +'<div class="betrow"><span class="lab">3連単 押さえB4点</span>'+combos(hedgeB)+'</div>'
+    +'<details><summary>押さえB（検証中）浮いた2点の候補1〜4</summary>'
+    +'<div class="cands">'+candHtml+'</div></details>'
+    +'</div>'+liveBtn+'</article>';
+}
+function indexChips(list,prefix){
+  return '<div class="index" aria-label="目次">'+list.map(function(r){
+    return '<a href="#'+prefix+"-"+r.venue+r.race+'"><span class="rdot" style="background:'+RANK_COLOR[r.rank]+'"></span>'
+      +esc(r.venue)+r.race+'R <span class="t">'+r.deadline+'</span></a>';
+  }).join("")+'</div>';
+}
+function renderList(el,list,prefix){
+  el.innerHTML=indexChips(list,prefix)+list.map(function(r){return card(r,prefix);}).join("");
+}
+var sa=RACES.filter(function(r){return r.rank==="S"||r.rank==="A";});
+renderList(document.getElementById("view-sa"),sa,"sa");
+renderList(document.getElementById("view-all"),RACES,"all");
+
+var venues=[];
+RACES.forEach(function(r){ if(venues.indexOf(r.venue)<0) venues.push(r.venue); });
+var vhtml='<div class="index" aria-label="場の目次">'+venues.map(function(v){
+  var n=RACES.filter(function(r){return r.venue===v;}).length;
+  return '<a href="#venue-'+v+'">'+esc(v)+' <span class="t">'+n+'レース</span></a>';
+}).join("")+'</div>';
+venues.forEach(function(v){
+  var list=RACES.filter(function(r){return r.venue===v;})
+    .slice().sort(function(a,b){return a.race-b.race;});
+  vhtml+='<h2 class="venue" id="venue-'+v+'">'+esc(v)+'<span class="cnt">'+list.length+'レース</span></h2>'
+    +indexChips(list,"v")
+    +list.map(function(r){return card(r,"v");}).join("");
+});
+document.getElementById("view-venue").innerHTML=vhtml;
+
+var tabs=document.querySelectorAll("nav.tabs button");
+tabs.forEach(function(btn){
+  btn.addEventListener("click",function(){
+    tabs.forEach(function(b){b.setAttribute("aria-selected", b===btn ? "true":"false");});
+    ["sa","all","venue"].forEach(function(v){
+      document.getElementById("view-"+v).classList.toggle("hidden", v!==btn.dataset.view);
+    });
+    window.scrollTo({top:0});
+  });
+});
+</script>
+</body>
+</html>
