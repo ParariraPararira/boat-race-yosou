@@ -558,7 +558,9 @@ function renderSoonDone(){
   var now=new Date();
   var sorted=RACES.slice().sort(function(a,b){return deadlineDate(a)-deadlineDate(b);});
   var soon=sorted.filter(function(r){return !isDone(r,now);});
-  var done=sorted.filter(function(r){return isDone(r,now);});
+  /* 確定タブは締切が新しい（最近締切を過ぎた）レースが上になる降順。
+     目次チップも同じ done リストから作られるので同じ降順になる */
+  var done=sorted.filter(function(r){return isDone(r,now);}).reverse();
   soonDoneSig=soon.length+"/"+done.length;
   document.getElementById("cnt-soon").textContent=soon.length+"レース";
   document.getElementById("cnt-done").textContent=done.length+"レース";
@@ -569,7 +571,7 @@ function renderSoonDone(){
   renderList(document.getElementById("view-soon"),soon,"soon",
     "本日のレースはすべて締切を過ぎました。結果は「確定」タブで確認してください。",soonLead);
   var doneLead='<div class="sectionlead">確定したレース <b>'+done.length+'レース</b>'
-    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を締切順に表示しています。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>';
+    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を、締切が新しいレースから順に表示しています。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>';
   renderList(document.getElementById("view-done"),done,"done",
     "まだ締切を過ぎたレースはありません。",doneLead);
 }
