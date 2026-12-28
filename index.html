@@ -279,6 +279,40 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
   animation:livepulse 1.6s ease-in-out infinite}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
 @media (prefers-reduced-motion: reduce){ .livedot{animation:none} }
+/* 資金配分（オッズ取得済みのS・Aカードだけ）。見送りカードでは黒フィルターの下に
+   置く（z-indexを上げない）。フィルターは pointer-events:none なのでボタンは押せる */
+.alloc{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+.alloc-head{font-size:15.5px; font-weight:900; margin:0 0 8px}
+.alloc-fetched{font-size:12.5px; font-weight:700; color:var(--sub)}
+.alloc-btns{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}
+.alloc-btns button{min-height:40px; padding:6px 12px; border:1px solid var(--line);
+  border-radius:999px; background:var(--chip); color:var(--ink);
+  font-family:inherit; font-size:14px; font-weight:700; cursor:pointer}
+.alloc-btns button[aria-pressed="true"]{background:var(--navy); color:#fff; border-color:var(--navy)}
+.alloc-free{display:inline-flex; align-items:center; gap:6px; min-height:40px;
+  font-size:13.5px; font-weight:700; color:var(--sub)}
+.alloc-free input{width:96px; min-height:40px; padding:6px 8px; border:1px solid var(--line);
+  border-radius:10px; background:var(--card); color:var(--ink);
+  font-family:inherit; font-size:15px; font-weight:700; text-align:right}
+.alloc-summary{font-size:14.5px; font-weight:700; margin:8px 0}
+.alloc-summary b{font-size:19px; font-weight:900}
+.alloc-nobuy{margin:8px 0; padding:10px 14px; border-radius:12px;
+  background:var(--skip-solid); color:#fff; font-size:16px; font-weight:900}
+.alloc-note{font-size:12.5px; color:var(--sub); margin:0 0 8px}
+.alloc-list{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px}
+@media (min-width:640px){ .alloc-list{grid-template-columns:1fr 1fr 1fr} }
+.alloc-group{grid-column:1/-1; font-size:13px; font-weight:800; color:var(--tri-ink); margin-top:4px}
+.alloc-item{display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 6px;
+  background:var(--chip); border-radius:10px; padding:7px 9px; min-width:0}
+.alloc-item .combo{padding:2px 4px}
+.alloc-item .combo i{width:17px; height:17px; font-size:12px}
+.alloc-amount{font-size:15.5px; font-weight:900; white-space:nowrap}
+.alloc-odds{grid-column:1/-1; font-size:11.5px; font-weight:600; color:var(--sub)}
+.alloc-result.ng{color:var(--sub)}
+.alloc-result.ng .alloc-summary{color:var(--sub)}
+.alloc-result.ng .alloc-item{background:var(--skip-bg); color:var(--sub)}
+.alloc-result.ng .alloc-group{color:var(--sub)}
+.alloc-result.ng .combo{opacity:.55}
 .votebar{position:fixed; left:0; right:0; bottom:0; z-index:30;
   background:var(--bg); border-top:1px solid var(--line);
   padding:10px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -446,6 +480,273 @@ function judgeClass(d){
   if(d==="押さえ厚め") return "j-warn";
   return "j-normal";
 }
+/* 資金配分（案A・2026-12-28承認）: オッズを取ったS・Aカードの下に、予算と
+   パターン①〜④を選んで配分を見られる表示を付ける。オッズがないカードには出ない。
+   毎日の更新は ALLOC_ODDS に1レース分足すだけ（キーは「蒲郡5R」形式）。
+   配分計算は正本 20261228_オッズ配分計算.py の allocate() と同じ結果になるよう、
+   走査順（本線→押さえA→押さえB、各グループ内は記載順）と厳密な大小比較（>）を
+   合わせている（同点では先に見つけたものを選ぶ）。 */
+const ALLOC_ODDS = {
+  "鳴門1R": {fetched: "2026-12-28 08:20 JST頃、展示枠なり確認済み", odds: {
+    main: {"1-2-3": 8.4, "1-2-4": 20.7, "1-2-5": 11.0, "1-3-2": 10.0, "1-3-4": 6.2, "1-3-5": 7.5},
+    A: {"2-1-3": 86.9, "2-1-4": 122.0, "2-1-5": 124.5, "3-1-2": 65.3, "3-1-4": 91.3, "3-1-5": 45.3},
+    B: {"1-4-2": 34.1, "1-4-3": 36.2, "1-5-2": 17.3, "1-5-3": 12.3, "1-4-5": 32.0, "1-5-4": 37.4}}},
+  "三国1R": {fetched: "2026-12-28 08:37 JST頃、展示枠なり確認済み", odds: {
+    main: {"1-2-3": 3.5, "1-2-4": 6.7, "1-2-5": 18.5, "1-3-2": 6.2, "1-3-4": 26.0, "1-3-5": 39.7},
+    A: {"2-1-3": 13.0, "2-1-4": 20.5, "2-1-5": 45.8, "3-1-2": 59.2, "3-1-4": 167.6, "3-1-5": 259.0},
+    B: {"1-4-2": 22.6, "1-4-3": 37.5, "1-5-2": 50.0, "1-5-3": 65.6, "1-4-5": 62.3, "1-5-4": 84.5}}},
+  "鳴門3R": {fetched: "2026-12-28 09:12 JST頃、展示枠なり確認済み", odds: {
+    main: {"1-4-2": 10.4, "1-4-3": 18.3, "1-4-5": 11.6, "1-2-4": 12.5, "1-2-3": 28.4, "1-2-5": 23.5},
+    A: {"4-1-2": 40.7, "4-1-3": 82.2, "4-1-5": 34.6, "2-1-4": 32.0, "2-1-3": 102.2, "2-1-5": 86.7},
+    B: {"1-3-4": 23.6, "1-3-2": 45.5, "1-5-4": 22.9, "1-5-2": 21.6, "1-3-5": 45.3, "1-5-3": 43.8}}},
+  "徳山4R": {fetched: "2026-12-28 09:56 JST頃", odds: {
+    main: {"1-2-4": 5.7, "1-2-3": 12.8, "1-2-6": 10.8, "1-4-2": 11.3, "1-4-3": 22.5, "1-4-6": 11.3},
+    A: {"2-1-4": 48.9, "2-1-3": 10.2, "2-1-6": 64.5, "4-1-2": 85.2, "4-1-3": 173.9, "4-1-6": 57.1},
+    B: {"1-3-2": 25.5, "1-3-4": 24.5, "1-6-2": 23.2, "1-6-4": 19.2, "1-3-6": 37.5, "1-6-3": 49.5}}},
+  "福岡1R": {fetched: "2026-12-28 10:44 JST頃", odds: {
+    main: {"1-2-4": 9.2, "1-2-3": 7.8, "1-2-5": 23.7, "1-4-2": 9.3, "1-4-3": 5.9, "1-4-5": 6.8},
+    A: {"2-1-4": 102.1, "2-1-3": 103.4, "2-1-5": 216.2, "4-1-2": 60.3, "4-1-3": 71.6, "4-1-5": 37.9},
+    B: {"1-3-2": 20.1, "1-3-4": 9.0, "1-5-2": 43.8, "1-5-4": 21.2, "1-3-5": 20.5, "1-5-3": 36.3}}},
+  "平和島5R": {fetched: "2026-12-28 12:36 JST頃", odds: {
+    main: {"1-2-4": 9.0, "1-2-3": 14.0, "1-2-5": 7.2, "1-4-2": 16.5, "1-4-3": 30.2, "1-4-5": 20.2},
+    A: {"2-1-4": 51.0, "2-1-3": 75.2, "2-1-5": 37.2, "4-1-2": 110.5, "4-1-3": 212.0, "4-1-5": 111.5},
+    B: {"1-3-2": 23.5, "1-3-4": 26.4, "1-5-2": 13.0, "1-5-4": 21.0, "1-3-5": 30.3, "1-5-3": 28.9}}},
+  "戸田7R": {fetched: "2026-12-28 13:23 JST頃", odds: {
+    main: {"1-2-4": 7.5, "1-2-3": 15.8, "1-2-5": 17.7, "1-4-2": 12.2, "1-4-3": 37.0, "1-4-5": 15.2},
+    A: {"2-1-4": 44.4, "2-1-3": 84.7, "2-1-5": 85.9, "4-1-2": 54.2, "4-1-3": 125.2, "4-1-5": 48.7},
+    B: {"1-3-2": 36.5, "1-3-4": 39.5, "1-5-2": 23.1, "1-5-4": 22.4, "1-3-5": 65.5, "1-5-3": 48.7}}},
+  "江戸川9R": {fetched: "2026-12-28 14:25 JST頃", odds: {
+    main: {"1-2-4": 5.3, "1-2-3": 8.5, "1-2-5": 61.0, "1-4-2": 7.4, "1-4-3": 13.8, "1-4-5": 44.8},
+    A: {"2-1-4": 24.8, "2-1-3": 33.2, "2-1-5": 168.2, "4-1-2": 30.6, "4-1-3": 62.9, "4-1-5": 111.4},
+    B: {"1-3-2": 15.6, "1-3-4": 16.0, "1-5-2": 184.3, "1-5-4": 163.0, "1-3-5": 58.5, "1-5-3": 169.0}}},
+  "江戸川10R": {fetched: "2026-12-28 14:54 JST頃", odds: {
+    main: {"1-2-5": 4.8, "1-2-4": 5.5, "1-2-3": 10.5, "1-5-2": 13.0, "1-5-4": 26.3, "1-5-3": 50.0},
+    A: {"2-1-5": 31.2, "2-1-4": 33.2, "2-1-3": 51.6, "5-1-2": 81.5, "5-1-4": 146.5, "5-1-3": 336.8},
+    B: {"1-4-2": 13.1, "1-4-5": 21.1, "1-3-2": 33.1, "1-3-5": 53.2, "1-4-3": 44.9, "1-3-4": 48.8}}},
+  "江戸川11R": {fetched: "2026-12-28 15:24 JST頃", odds: {
+    main: {"1-3-2": 12.2, "1-3-6": 10.0, "1-3-4": 24.1, "1-2-3": 10.9, "1-2-6": 13.7, "1-2-4": 24.2},
+    A: {"3-1-2": 91.3, "3-1-6": 86.8, "3-1-4": 181.2, "2-1-3": 89.0, "2-1-6": 107.2, "2-1-4": 189.2},
+    B: {"1-6-3": 23.4, "1-6-2": 25.7, "1-4-3": 51.4, "1-4-2": 45.0, "1-6-4": 62.2, "1-4-6": 40.5}}},
+  "多摩川12R": {fetched: "2026-12-28 15:40 JST頃", odds: {
+    main: {"1-2-4": 7.8, "1-2-6": 6.7, "1-2-3": 8.4, "1-4-2": 15.9, "1-4-6": 23.9, "1-4-3": 33.2},
+    A: {"2-1-4": 34.8, "2-1-6": 23.2, "2-1-3": 43.3, "4-1-2": 98.3, "4-1-6": 118.7, "4-1-3": 198.4},
+    B: {"1-6-2": 16.9, "1-6-4": 37.1, "1-3-2": 20.9, "1-3-4": 26.5, "1-6-3": 48.3, "1-3-6": 22.0}}},
+  "福岡11R": {fetched: "2026-12-28 15:45 JST頃", odds: {
+    main: {"1-2-5": 5.5, "1-2-4": 13.1, "1-2-3": 6.7, "1-5-2": 9.7, "1-5-4": 36.8, "1-5-3": 17.2},
+    A: {"2-1-5": 62.1, "2-1-4": 83.1, "2-1-3": 70.1, "5-1-2": 77.1, "5-1-4": 220.7, "5-1-3": 138.3},
+    B: {"1-4-2": 32.0, "1-4-5": 29.9, "1-3-2": 12.6, "1-3-5": 11.0, "1-4-3": 48.6, "1-3-4": 27.3}}},
+  "戸田12R": {fetched: "2026-12-28 15:50 JST頃", odds: {
+    main: {"1-2-3": 16.8, "1-2-6": 11.6, "1-2-5": 27.4, "1-3-2": 16.0, "1-3-6": 8.4, "1-3-5": 27.6},
+    A: {"2-1-3": 111.0, "2-1-6": 101.4, "2-1-5": 186.0, "3-1-2": 40.2, "3-1-6": 21.8, "3-1-5": 68.8},
+    B: {"1-6-2": 15.1, "1-6-3": 12.1, "1-5-2": 60.6, "1-5-3": 68.3, "1-6-5": 30.3, "1-5-6": 42.2}}},
+  "江戸川12R": {fetched: "2026-12-28 15:55 JST頃", odds: {
+    main: {"1-2-5": 10.3, "1-2-3": 12.7, "1-2-4": 11.2, "1-5-2": 24.1, "1-5-3": 33.5, "1-5-4": 32.4},
+    A: {"2-1-5": 99.3, "2-1-3": 119.3, "2-1-4": 106.0, "5-1-2": 148.3, "5-1-3": 293.8, "5-1-4": 170.0},
+    B: {"1-3-2": 22.7, "1-3-5": 18.3, "1-4-2": 16.4, "1-4-5": 16.5, "1-3-4": 21.1, "1-4-3": 22.3}}},
+  "大村3R": {fetched: "2026-12-28 16:11 JST頃", odds: {
+    main: {"1-5-2": 7.8, "1-5-3": 9.9, "1-5-4": 19.7, "1-2-5": 6.7, "1-2-3": 11.5, "1-2-4": 30.2},
+    A: {"5-1-2": 46.9, "5-1-3": 63.6, "5-1-4": 62.8, "2-1-5": 133.6, "2-1-3": 114.2, "2-1-4": 308.2},
+    B: {"1-3-5": 7.5, "1-3-2": 16.2, "1-4-5": 19.0, "1-4-2": 35.6, "1-3-4": 33.4, "1-4-3": 40.1}}},
+  "蒲郡5R": {fetched: "2026-12-28 16:57 JST頃", odds: {
+    main: {"1-3-5": 9.3, "1-3-2": 22.1, "1-3-4": 19.4, "1-5-3": 8.2, "1-5-2": 11.6, "1-5-4": 15.9},
+    A: {"3-1-5": 45.7, "3-1-2": 97.5, "3-1-4": 102.6, "5-1-3": 18.5, "5-1-2": 25.7, "5-1-4": 31.7},
+    B: {"1-2-3": 21.9, "1-2-5": 15.5, "1-4-3": 26.0, "1-4-5": 19.2, "1-2-4": 28.4, "1-4-2": 33.1}}},
+  "大村5R": {fetched: "2026-12-28 17:11 JST頃", odds: {
+    main: {"1-3-4": 5.4, "1-3-2": 6.1, "1-3-5": 24.8, "1-4-3": 10.2, "1-4-2": 14.1, "1-4-5": 39.5},
+    A: {"3-1-4": 42.1, "3-1-2": 48.8, "3-1-5": 106.5, "4-1-3": 53.2, "4-1-2": 68.1, "4-1-5": 102.2},
+    B: {"1-2-3": 5.8, "1-2-4": 10.1, "1-5-3": 72.2, "1-5-4": 97.9, "1-2-5": 36.5, "1-5-2": 75.2}}},
+  "大村7R": {fetched: "2026-12-28 18:07 JST頃", odds: {
+    main: {"1-2-4": 3.6, "1-2-5": 8.4, "1-2-3": 14.1, "1-4-2": 7.0, "1-4-5": 13.1, "1-4-3": 40.3},
+    A: {"2-1-4": 23.9, "2-1-5": 36.9, "2-1-3": 38.1, "4-1-2": 53.5, "4-1-5": 63.3, "4-1-3": 216.1},
+    B: {"1-5-2": 22.7, "1-5-4": 25.3, "1-3-2": 33.6, "1-3-4": 41.4, "1-5-3": 75.8, "1-3-5": 50.7}}},
+};
+var ALLOC_BUDGETS=[600,1000,1200,1600,2000,2400,3000,5000];
+var ALLOC_PATTERNS=[
+  {label:"①本線6点", groups:["main"]},
+  {label:"②本線+押さえA 12点", groups:["main","A"]},
+  {label:"③本線+押さえB 12点", groups:["main","B"]},
+  {label:"④全部18点", groups:["main","A","B"]}
+];
+var ALLOC_GROUP_LABELS={main:"本線", A:"押さえA", B:"押さえB"};
+function roundHalfEven(x){
+  var f=Math.floor(x), d=x-f;
+  if(d>0.5) return f+1;
+  if(d<0.5) return f;
+  return f%2===0 ? f : f+1;
+}
+/* odds: {"1-2-3": 3.6, ...}（記載順が走査順）、budget: 円（100円単位）。
+   予算が買い目数×100円未満なら null（呼び出し側で「買わない（最低○円必要）」表示）。 */
+function allocateStakes(odds,budget){
+  var combos=Object.keys(odds);
+  if(budget<combos.length*100) return null;
+  var q=0, i;
+  for(i=0;i<combos.length;i++) q+=1/odds[combos[i]];
+  var totalUnits=Math.floor(budget/100);
+  var idealUnits={}, units={};
+  combos.forEach(function(c){ idealUnits[c]=totalUnits*(1/odds[c])/q; });
+  combos.forEach(function(c){ units[c]=Math.max(1,Math.floor(idealUnits[c])); });
+  function sumUnits(){ var s=0; combos.forEach(function(c){ s+=units[c]; }); return s; }
+  while(sumUnits()>totalUnits){
+    var bestC=null, bestV=null;
+    combos.forEach(function(c){
+      if(units[c]<=1) return;
+      var v=units[c]-idealUnits[c];
+      if(bestV===null || v>bestV){ bestV=v; bestC=c; }
+    });
+    units[bestC]-=1;
+  }
+  while(sumUnits()<totalUnits){
+    var bestC2=null, bestV2=null;
+    combos.forEach(function(c){
+      var v=idealUnits[c]-units[c];
+      if(bestV2===null || v>bestV2){ bestV2=v; bestC2=c; }
+    });
+    units[bestC2]+=1;
+  }
+  function ret(c){ return units[c]*100*odds[c]; }
+  function minRet(){
+    var m=Infinity;
+    combos.forEach(function(c){ var r=ret(c); if(r<m) m=r; });
+    return m;
+  }
+  for(var iter=0;iter<500;iter++){
+    var curMin=minRet();
+    if(curMin>=budget) break;
+    var best=null;
+    combos.forEach(function(donor){
+      if(units[donor]<=1) return;
+      combos.forEach(function(recip){
+        if(recip===donor) return;
+        units[donor]-=1; units[recip]+=1;
+        var newMin=minRet();
+        units[donor]+=1; units[recip]-=1;
+        if(newMin>curMin && (best===null || newMin>best[0])) best=[newMin,donor,recip];
+      });
+    });
+    if(best===null) break;
+    units[best[1]]-=1; units[best[2]]+=1;
+  }
+  var stakes={}, returns={}, minReturn=Infinity, maxReturn=-Infinity, totalStake=0;
+  combos.forEach(function(c){
+    stakes[c]=units[c]*100;
+    returns[c]=roundHalfEven(stakes[c]*odds[c]);
+    if(returns[c]<minReturn) minReturn=returns[c];
+    if(returns[c]>maxReturn) maxReturn=returns[c];
+    totalStake+=stakes[c];
+  });
+  return {budget:budget, stakes:stakes, returns:returns,
+    minReturn:minReturn, maxReturn:maxReturn, totalStake:totalStake};
+}
+function yen(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+function allocHtml(r){
+  var key=r.venue+r.race+"R";
+  var data=ALLOC_ODDS[key];
+  if(!data) return "";
+  var budgetBtns=ALLOC_BUDGETS.map(function(b){
+    return '<button type="button" data-alloc-budget="'+b+'" aria-pressed="'+(b===5000)+'">'
+      +yen(b)+'円</button>';
+  }).join("");
+  var patternBtns=ALLOC_PATTERNS.map(function(p,i){
+    return '<button type="button" data-alloc-pattern="'+(i+1)+'" aria-pressed="'+(i===0)+'">'
+      +esc(p.label)+'</button>';
+  }).join("");
+  return '<div class="alloc" data-alloc="'+esc(key)+'" data-budget="5000" data-pattern="1">'
+    +'<p class="alloc-head">資金配分 <span class="alloc-fetched">（オッズ取得: '+esc(data.fetched)+'）</span></p>'
+    +'<div class="alloc-btns" role="group" aria-label="予算">'+budgetBtns
+    +'<label class="alloc-free">自由入力 '
+    +'<input type="number" inputmode="numeric" min="100" step="100" value="5000" '
+    +'data-alloc-input aria-label="予算を自由入力（100円単位）"> 円</label></div>'
+    +'<div class="alloc-btns" role="group" aria-label="パターン">'+patternBtns+'</div>'
+    +'<div class="alloc-result"></div>'
+    +'</div>';
+}
+function renderAlloc(el){
+  var data=ALLOC_ODDS[el.getAttribute("data-alloc")];
+  if(!data) return;
+  var budget=parseInt(el.getAttribute("data-budget"),10)||5000;
+  var pattern=parseInt(el.getAttribute("data-pattern"),10)||1;
+  el.querySelectorAll("[data-alloc-budget]").forEach(function(b){
+    b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-alloc-budget"),10)===budget ? "true":"false");
+  });
+  el.querySelectorAll("[data-alloc-pattern]").forEach(function(b){
+    b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-alloc-pattern"),10)===pattern ? "true":"false");
+  });
+  var input=el.querySelector("[data-alloc-input]");
+  if(input && document.activeElement!==input) input.value=budget;
+  var pat=ALLOC_PATTERNS[pattern-1];
+  var odds={};
+  pat.groups.forEach(function(g){
+    var group=data.odds[g]||{};
+    Object.keys(group).forEach(function(c){ odds[c]=group[c]; });
+  });
+  var count=Object.keys(odds).length;
+  var resultEl=el.querySelector(".alloc-result");
+  if(budget<count*100){
+    resultEl.className="alloc-result ng";
+    resultEl.innerHTML='<div class="alloc-nobuy">買わない（最低'+yen(count*100)+'円必要）</div>'
+      +'<p class="alloc-note">予算'+yen(budget)+'円では'+count+'点すべてに最低100円ずつ配れません。</p>';
+    return;
+  }
+  var res=allocateStakes(odds,budget);
+  var ng=res.minReturn<budget;
+  var list=pat.groups.map(function(g){
+    var group=data.odds[g]||{};
+    var items=Object.keys(group).map(function(c){
+      return '<div class="alloc-item">'+combo(c)
+        +'<span class="alloc-amount">'+yen(res.stakes[c])+'円</span>'
+        +'<span class="alloc-odds">オッズ '+group[c].toFixed(1)+'倍</span></div>';
+    }).join("");
+    return '<div class="alloc-group">'+ALLOC_GROUP_LABELS[g]+'</div>'+items;
+  }).join("");
+  resultEl.className="alloc-result"+(ng?" ng":"");
+  resultEl.innerHTML=(ng
+      ? '<div class="alloc-nobuy">買わない（トリガミ回避できない）</div>'
+      : '')
+    +'<p class="alloc-summary">一番安い戻り <b>'+yen(res.minReturn)+'円</b>（予算'+yen(budget)+'円）</p>'
+    +'<div class="alloc-list">'+list+'</div>';
+}
+function initAllocs(){
+  document.querySelectorAll(".alloc").forEach(function(el){
+    if(!el.hasAttribute("data-ready")){
+      el.setAttribute("data-ready","1");
+      renderAlloc(el);
+    }
+  });
+}
+/* 同じレースが複数タブに出ても、各表示の .alloc 要素ごとに状態を持つので独立に動く */
+document.addEventListener("click",function(e){
+  if(!e.target.closest) return;
+  var b=e.target.closest("[data-alloc-budget],[data-alloc-pattern]");
+  if(!b) return;
+  var el=b.closest(".alloc");
+  if(!el) return;
+  if(b.hasAttribute("data-alloc-budget")) el.setAttribute("data-budget",b.getAttribute("data-alloc-budget"));
+  else el.setAttribute("data-pattern",b.getAttribute("data-alloc-pattern"));
+  renderAlloc(el);
+});
+document.addEventListener("input",function(e){
+  var inp=e.target;
+  if(!inp.hasAttribute || !inp.hasAttribute("data-alloc-input")) return;
+  var el=inp.closest(".alloc");
+  if(!el) return;
+  var v=parseInt(inp.value,10);
+  if(v>=100 && v%100===0){
+    el.setAttribute("data-budget",v);
+    renderAlloc(el);
+  }
+});
+document.addEventListener("change",function(e){
+  var inp=e.target;
+  if(!inp.hasAttribute || !inp.hasAttribute("data-alloc-input")) return;
+  var el=inp.closest(".alloc");
+  if(!el) return;
+  var v=parseInt(inp.value,10);
+  if(isNaN(v)) v=parseInt(el.getAttribute("data-budget"),10)||5000;
+  v=Math.max(100,Math.round(v/100)*100);
+  inp.value=v;
+  el.setAttribute("data-budget",v);
+  renderAlloc(el);
+});
 function card(r,prefix,isNext){
   var id=prefix+"-"+r.venue+r.race;
   var order=r.order.map(function(n,i){
@@ -526,7 +827,7 @@ function card(r,prefix,isNext){
     +subRow("3連単","本線",6,[[1],[o2,o3],[o2,o3,o4,o5]])
     +subRow("3連単","押さえA",6,[[o2,o3],[1],[o2,o3,o4,o5]])
     +subRow("3連単","押さえB",6,[[1],[o4,o5],[o2,o3,o4,o5]])
-    +'</div></div>'+liveBtn+'</article>';
+    +'</div></div>'+allocHtml(r)+liveBtn+'</article>';
 }
 function indexChips(list,prefix){
   return '<div class="index" aria-label="目次">'+list.map(function(r){
@@ -576,6 +877,7 @@ function renderSoonDone(){
     +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を、締切が新しいレースから順に表示しています。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>';
   renderList(document.getElementById("view-done"),done,"done",
     "まだ締切を過ぎたレースはありません。",doneLead);
+  initAllocs();
 }
 renderSoonDone();
 /* 開いたまま締切をまたいだら自動で振り分け直す（30秒ごと確認） */
@@ -604,6 +906,7 @@ venues.forEach(function(v){
     +list.map(function(r){return card(r,"v");}).join("");
 });
 document.getElementById("view-venue").innerHTML=vhtml;
+initAllocs();
 
 var tabs=document.querySelectorAll("nav.tabs button");
 tabs.forEach(function(btn){
