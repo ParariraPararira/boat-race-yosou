@@ -933,6 +933,14 @@ tabs.forEach(function(btn){
 /* 過去の結果アーカイブ。新しい日は先頭に1件足すだけ。
    数字は答え合わせファイルと資金繰り記録の内容そのまま。無い項目は「—」。 */
 var ARCHIVE = [
+  {date:"2026年12月28日（月）", races:"49レース",
+   trioHit:"集計ストップ", trioRate:"—",
+   trioSub:"3連複の集計は2026-12-28決定でストップ（3連単中心）",
+   triHit:"本線 18/49・押さえA 2/49・押さえB 10/49 的中", triRate:"本線69.3%／A25.6%／B81.3%",
+   triSub:"本線＋A 20/49・47.5%／本線＋B 28/49・75.3%（各100円均等・参考値）",
+   rankLabel:"3連単本線6点",
+   ranks:[["S","4/9 的中","50.6%"],["A","7/15 的中","102.1%"],["B","2/11 的中","31.1%"],["C","5/14 的中","76.3%"]],
+   bank:"—", bankSub:"資金繰り集計は2026-12-28決定でストップ"},
   {date:"2026年12月27日（日）", races:"50レース",
    trioHit:"37/50 的中", trioRate:"72.1%",
    trioSub:"本線 32/50・90.3%／押さえ 5/50・44.7%",
@@ -984,9 +992,9 @@ function arcStat(kind,label,hit,rate,sub){
     +'<span class="arc-rate">回収率 <b>'+esc(rate)+'</b></span>'
     +(sub?'<span class="arc-sub">'+esc(sub)+'</span>':'')+'</div>';
 }
-function arcRanks(ranks){
+function arcRanks(ranks,label){
   if(!ranks) return "";
-  return '<div class="arc-ranks"><h3>ランク別的中 <small>（3連複5点）</small></h3>'
+  return '<div class="arc-ranks"><h3>ランク別的中 <small>（'+esc(label||"3連複5点")+'）</small></h3>'
     +'<div class="rankgrid">'+ranks.map(function(r){
       return '<div class="rankchip '+esc(r[0])+'"><span class="rlab">'+esc(r[0])+'ランク</span>'
         +'<span class="rhit">'+esc(hitRateText(r[1]))+'</span>'
@@ -1001,7 +1009,7 @@ document.getElementById("archive-list").innerHTML=ARCHIVE.map(function(d){
     +'</div><div class="arc-grid">'
     +arcStat("trio","3連複",d.trioHit,d.trioRate,d.trioSub)
     +arcStat("tri","3連単",d.triHit,d.triRate,d.triSub)
-    +'</div>'+arcRanks(d.ranks)+'</article>';
+    +'</div>'+arcRanks(d.ranks,d.rankLabel)+'</article>';
 }).join("");
 </script>
 </body>
