@@ -785,11 +785,19 @@ function renderList(el,list,prefix,emptyMsg,leadHtml){
   el.innerHTML=(leadHtml||"")+indexChips(list,prefix)
     +list.map(function(r,i){return card(r,prefix,prefix==="soon"&&i===0);}).join("");
 }
-/* 直近／確定の振り分け: 閲覧時の現在時刻と今日(2026-12-28)の締切時刻で判定。 */
+/* 直近／確定の振り分け: 閲覧時の現在時刻と、データの日付（ページ上部の日付表示）の締切時刻で判定。
+   日付をここに固定すると、翌日のデータに差し替えた時に全レースが確定側へ入って直近が0件になるため、
+   必ず表示中のデータの日付から取る。 */
+var RACE_DATE=(function(){
+  var el=document.querySelector(".date");
+  var m=el&&el.textContent.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if(m) return [parseInt(m[1],10),parseInt(m[2],10)-1,parseInt(m[3],10)];
+  return [2026,11,29];
+})();
 function deadlineDate(r){
   /* 締切時刻は日本時間。端末のタイムゾーンによらず判定できるようUTC換算で返す */
   var p=r.deadline.split(":");
-  return new Date(Date.UTC(2026,11,28,parseInt(p[0],10)-9,parseInt(p[1],10),0));
+  return new Date(Date.UTC(RACE_DATE[0],RACE_DATE[1],RACE_DATE[2],parseInt(p[0],10)-9,parseInt(p[1],10),0));
 }
 function isDone(r,now){ return deadlineDate(r)<=now; }
 var soonDoneSig="";
