@@ -436,4 +436,626 @@ var LIVE_URLS = {
   "若松":"https://www.youtube.com/channel/UCll--OtE3eJpzb4uwX8MX9A",
   "鳴門":"https://livebb.jlc.ne.jp/bb_top/sp_bb/live_14.php",
   "児島":"https://www.youtube.com/channel/UC6IrOXVuw6xXLl1qJqYUrsg/live",
-  "浜名湖":"https://www.youtube.com/@%E3%83%AC%E3%83%BC%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%96%E5%85%AC%E5%
+  "浜名湖":"https://www.youtube.com/@%E3%83%AC%E3%83%BC%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%96%E5%85%AC%E5%BC%8F%E3%83%9C%E3%83%BC%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E6%B5%9C%E5%90%8D/live",
+  "津":"https://www.youtube.com/@%E3%83%AC%E3%83%BC%E3%82%B9LIVE%E3%83%9C%E3%83%BC%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E6%B4%A5%E3%81%85%E5%85%AC%E5%BC%8F/live",
+  "下関":"https://www.youtube.com/@%E3%83%9C%E3%83%BC%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E4%B8%8B%E9%96%A2%E5%85%AC%E5%BC%8F%E3%83%AC%E3%83%BC%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%96/live",
+  "芦屋":"https://www.youtube.com/@tvyoutube2909/live",
+  "唐津":"https://www.youtube.com/@boatracekaratsu/live"
+};
+/* 展示情報の確認状態（レースごと）。確認したらここに1行足すだけ。
+   書き方: "福岡1": "枠なり"  /  "尼崎5": "枠なりでない"
+   書いていないレースは「展示情報：未確認」 */
+var TENJI = {"芦屋1": "枠なり", "鳴門1": "枠なり", "三国1": "枠なり", "徳山2": "枠なり", "徳山3": "枠なり", "唐津2": "枠なり", "三国3": "枠なり", "芦屋4": "枠なり", "宮島1": "枠なり", "常滑1": "枠なり", "鳴門4": "枠なり", "唐津7": "枠なり", "浜名湖5": "枠なり", "芦屋9": "枠なり", "宮島6": "枠なり", "浜名湖6": "枠なり", "芦屋10": "枠なり", "常滑6": "枠なり", "宮島8": "枠なり", "芦屋11": "枠なり", "鳴門10": "中止", "三国11": "中止", "唐津11": "枠なり", "徳山12": "枠なり", "芦屋12": "枠なり", "三国12": "中止", "鳴門12": "中止", "唐津12": "枠なりでない", "浜名湖9": "枠なりでない", "宮島11": "枠なり", "児島10": "枠なり", "常滑10": "枠なり", "丸亀1": "中止", "蒲郡1": "枠なり", "宮島12": "枠なり", "浜名湖11": "枠なり", "常滑11": "枠なり", "丸亀7": "中止", "丸亀8": "中止", "丸亀9": "中止", "丸亀10": "中止", "丸亀11": "中止", "丸亀12": "中止"};
+function tenjiStatus(r){
+  var s=TENJI[r.venue+r.race];
+  if(s==="枠なり") return {cls:"tenji-ok", label:"展示情報：チェック済み✅（枠なり）"};
+  /* 見送りバナーには理由文言を付けない（黒フィルター＋「✕ 見送り」バナーだけ） */
+  if(s && s.indexOf("枠なりでない")>=0) return {cls:"tenji-ng", label:"展示情報：チェック済み✅（枠なりでない・見送り）"};
+  if(s) return {cls:"tenji-ok", label:"展示情報：チェック済み✅（"+s+"）"};
+  return {cls:"tenji-wait", label:"展示情報：未確認"};
+}
+/* ベクトル予測（レースごと）: 決まり手5区分%（逃げ/差し/まくり/まくり差し/その他）。
+   RACES の card_pct と同じ値をキー「<場><レース>」で持つ。
+   場補正後%（corr_pct）と配分目安（guide）は RACES 側から表示する。
+   見送りレースでも黒フィルターの下に通常どおり表示する（z-indexは付けない） */
+var VECTOR_PRED = {"鳴門1": {"逃げ": 71.4, "差し": 7.6, "まくり": 8.6, "まくり差し": 4.8, "その他": 7.6}, "芦屋1": {"逃げ": 67.6, "差し": 6.7, "まくり": 11.4, "まくり差し": 6.7, "その他": 7.6}, "三国1": {"逃げ": 77.1, "差し": 5.7, "まくり": 6.7, "まくり差し": 3.8, "その他": 6.7}, "徳山2": {"逃げ": 59.0, "差し": 5.7, "まくり": 15.2, "まくり差し": 11.4, "その他": 8.6}, "唐津2": {"逃げ": 71.4, "差し": 4.8, "まくり": 9.5, "まくり差し": 4.8, "その他": 9.5}, "徳山3": {"逃げ": 62.9, "差し": 6.7, "まくり": 12.4, "まくり差し": 11.4, "その他": 6.7}, "三国3": {"逃げ": 72.4, "差し": 5.7, "まくり": 3.8, "まくり差し": 12.4, "その他": 5.7}, "鳴門4": {"逃げ": 64.8, "差し": 6.7, "まくり": 17.1, "まくり差し": 7.6, "その他": 3.8}, "芦屋4": {"逃げ": 62.9, "差し": 11.4, "まくり": 5.7, "まくり差し": 13.3, "その他": 6.7}, "宮島1": {"逃げ": 72.4, "差し": 4.8, "まくり": 9.5, "まくり差し": 10.5, "その他": 2.9}, "常滑1": {"逃げ": 65.7, "差し": 5.7, "まくり": 12.4, "まくり差し": 9.5, "その他": 6.7}, "唐津7": {"逃げ": 61.9, "差し": 8.6, "まくり": 9.5, "まくり差し": 14.3, "その他": 5.7}, "浜名湖5": {"逃げ": 67.6, "差し": 9.5, "まくり": 10.5, "まくり差し": 8.6, "その他": 3.8}, "常滑6": {"逃げ": 47.6, "差し": 9.5, "まくり": 13.3, "まくり差し": 18.1, "その他": 11.4}, "芦屋9": {"逃げ": 70.5, "差し": 6.7, "まくり": 9.5, "まくり差し": 6.7, "その他": 6.7}, "宮島6": {"逃げ": 66.7, "差し": 9.5, "まくり": 3.8, "まくり差し": 13.3, "その他": 6.7}, "浜名湖6": {"逃げ": 76.2, "差し": 4.8, "まくり": 5.7, "まくり差し": 6.7, "その他": 6.7}, "鳴門10": {"逃げ": 59.0, "差し": 10.5, "まくり": 17.1, "まくり差し": 9.5, "その他": 3.8}, "芦屋10": {"逃げ": 65.7, "差し": 7.6, "まくり": 12.4, "まくり差し": 7.6, "その他": 6.7}, "宮島8": {"逃げ": 68.6, "差し": 3.8, "まくり": 11.4, "まくり差し": 8.6, "その他": 7.6}, "芦屋11": {"逃げ": 71.4, "差し": 5.7, "まくり": 5.7, "まくり差し": 10.5, "その他": 6.7}, "三国11": {"逃げ": 46.7, "差し": 20.0, "まくり": 10.5, "まくり差し": 12.4, "その他": 10.5}, "唐津11": {"逃げ": 69.5, "差し": 4.8, "まくり": 7.6, "まくり差し": 9.5, "その他": 8.6}, "徳山12": {"逃げ": 64.8, "差し": 11.4, "まくり": 9.5, "まくり差し": 9.5, "その他": 4.8}, "鳴門12": {"逃げ": 64.8, "差し": 5.7, "まくり": 14.3, "まくり差し": 12.4, "その他": 2.9}, "芦屋12": {"逃げ": 68.6, "差し": 8.6, "まくり": 8.6, "まくり差し": 7.6, "その他": 6.7}, "三国12": {"逃げ": 65.7, "差し": 9.5, "まくり": 10.5, "まくり差し": 10.5, "その他": 3.8}, "常滑10": {"逃げ": 67.6, "差し": 7.6, "まくり": 7.6, "まくり差し": 13.3, "その他": 3.8}, "唐津12": {"逃げ": 67.6, "差し": 2.9, "まくり": 11.4, "まくり差し": 10.5, "その他": 7.6}, "浜名湖9": {"逃げ": 64.8, "差し": 9.5, "まくり": 10.5, "まくり差し": 12.4, "その他": 2.9}, "宮島11": {"逃げ": 61.0, "差し": 7.6, "まくり": 7.6, "まくり差し": 12.4, "その他": 11.4}, "常滑11": {"逃げ": 65.7, "差し": 12.4, "まくり": 8.6, "まくり差し": 5.7, "その他": 7.6}, "児島10": {"逃げ": 71.4, "差し": 5.7, "まくり": 8.6, "まくり差し": 7.6, "その他": 6.7}, "蒲郡1": {"逃げ": 76.2, "差し": 6.7, "まくり": 7.6, "まくり差し": 4.8, "その他": 4.8}, "丸亀1": {"逃げ": 61.0, "差し": 13.3, "まくり": 9.5, "まくり差し": 7.6, "その他": 8.6}, "宮島12": {"逃げ": 65.7, "差し": 11.4, "まくり": 4.8, "まくり差し": 14.3, "その他": 3.8}, "浜名湖11": {"逃げ": 70.5, "差し": 4.8, "まくり": 8.6, "まくり差し": 9.5, "その他": 6.7}, "常滑12": {"逃げ": 67.6, "差し": 5.7, "まくり": 6.7, "まくり差し": 8.6, "その他": 11.4}, "浜名湖12": {"逃げ": 64.8, "差し": 13.3, "まくり": 8.6, "まくり差し": 7.6, "その他": 5.7}, "児島12": {"逃げ": 77.1, "差し": 5.7, "まくり": 9.5, "まくり差し": 3.8, "その他": 3.8}, "下関5": {"逃げ": 69.5, "差し": 5.7, "まくり": 8.6, "まくり差し": 10.5, "その他": 5.7}, "若松5": {"逃げ": 62.9, "差し": 7.6, "まくり": 12.4, "まくり差し": 8.6, "その他": 8.6}, "下関6": {"逃げ": 60.0, "差し": 3.8, "まくり": 15.2, "まくり差し": 12.4, "その他": 8.6}, "丸亀7": {"逃げ": 58.1, "差し": 9.5, "まくり": 10.5, "まくり差し": 14.3, "その他": 7.6}, "下関8": {"逃げ": 70.5, "差し": 5.7, "まくり": 7.6, "まくり差し": 8.6, "その他": 7.6}, "丸亀8": {"逃げ": 64.8, "差し": 11.4, "まくり": 7.6, "まくり差し": 11.4, "その他": 4.8}, "若松8": {"逃げ": 65.7, "差し": 11.4, "まくり": 9.5, "まくり差し": 8.6, "その他": 4.8}, "下関9": {"逃げ": 69.5, "差し": 3.8, "まくり": 11.4, "まくり差し": 12.4, "その他": 2.9}, "丸亀9": {"逃げ": 59.0, "差し": 13.3, "まくり": 12.4, "まくり差し": 10.5, "その他": 4.8}, "蒲郡10": {"逃げ": 55.2, "差し": 8.6, "まくり": 14.3, "まくり差し": 12.4, "その他": 9.5}, "丸亀10": {"逃げ": 72.4, "差し": 7.6, "まくり": 6.7, "まくり差し": 8.6, "その他": 4.8}, "若松10": {"逃げ": 71.4, "差し": 4.8, "まくり": 6.7, "まくり差し": 10.5, "その他": 6.7}, "蒲郡11": {"逃げ": 68.6, "差し": 7.6, "まくり": 7.6, "まくり差し": 9.5, "その他": 6.7}, "下関11": {"逃げ": 62.9, "差し": 14.3, "まくり": 7.6, "まくり差し": 7.6, "その他": 7.6}, "丸亀11": {"逃げ": 68.6, "差し": 12.4, "まくり": 8.6, "まくり差し": 5.7, "その他": 4.8}, "若松11": {"逃げ": 67.6, "差し": 6.7, "まくり": 9.5, "まくり差し": 9.5, "その他": 6.7}, "蒲郡12": {"逃げ": 67.6, "差し": 8.6, "まくり": 4.8, "まくり差し": 10.5, "その他": 8.6}, "丸亀12": {"逃げ": 65.7, "差し": 6.7, "まくり": 11.4, "まくり差し": 6.7, "その他": 9.5}, "若松12": {"逃げ": 61.9, "差し": 7.6, "まくり": 14.3, "まくり差し": 9.5, "その他": 6.7}, "大村10": {"逃げ": 60.0, "差し": 7.6, "まくり": 11.4, "まくり差し": 16.2, "その他": 4.8}, "大村11": {"逃げ": 69.5, "差し": 8.6, "まくり": 6.7, "まくり差し": 8.6, "その他": 6.7}, "大村12": {"逃げ": 67.6, "差し": 8.6, "まくり": 6.7, "まくり差し": 6.7, "その他": 10.5}};
+/* 実力値（レースごと）: 1号艇〜6号艇の順の偏差値。キーは「<場><レース>」。
+   全国偏差=50+10*(全国勝率-5.296)/1.311、当地偏差=50+10*(当地勝率-5.307)/1.473
+   （当地0.00は50）、実力値=全国偏差*0.7+当地偏差*0.3。
+   書いていないレースには数字を表示しない */
+var ABILITY = {"鳴門1": [61.1, 39.6, 42.1, 43.3, 44.0, 20.3], "芦屋1": [60.4, 42.4, 36.5, 43.1, 37.4, 50.9], "三国1": [63.7, 37.1, 39.3, 43.9, 39.6, 44.8], "徳山2": [56.4, 42.3, 51.5, 49.2, 55.6, 44.8], "唐津2": [63.2, 51.2, 48.6, 43.3, 39.3, 20.6], "徳山3": [60.8, 38.9, 48.3, 55.3, 36.8, 59.9], "三国3": [66.3, 43.6, 52.5, 49.5, 51.7, 44.7], "鳴門4": [57.9, 38.6, 45.6, 36.0, 43.8, 33.1], "芦屋4": [57.0, 54.4, 64.6, 48.3, 29.2, 50.1], "宮島1": [60.3, 46.3, 47.1, 29.1, 44.1, 48.4], "常滑1": [59.2, 34.1, 42.7, 46.6, 47.2, 47.0], "唐津7": [62.2, 39.9, 62.2, 48.6, 19.5, 46.2], "浜名湖5": [63.3, 56.9, 47.2, 50.8, 40.5, 54.1], "常滑6": [57.5, 46.6, 31.7, 46.0, 66.0, 24.1], "芦屋9": [57.7, 46.7, 37.7, 50.1, 36.5, 56.0], "宮島6": [60.8, 44.1, 40.5, 45.3, 48.7, 58.3], "浜名湖6": [63.4, 43.4, 46.5, 47.9, 40.8, 48.3], "鳴門10": [54.9, 50.5, 61.1, 55.2, 55.6, 56.4], "芦屋10": [59.7, 51.0, 32.7, 60.4, 45.5, 51.8], "宮島8": [61.9, 48.4, 24.7, 55.3, 42.5, 42.9], "芦屋11": [64.6, 47.7, 57.0, 41.8, 53.9, 57.4], "三国11": [54.7, 49.3, 49.5, 58.5, 54.6, 51.5], "唐津11": [76.1, 51.6, 40.3, 63.2, 50.3, 47.2], "徳山12": [65.6, 63.0, 57.2, 60.8, 54.1, 56.9], "鳴門12": [63.0, 33.1, 61.1, 50.2, 45.6, 54.4], "芦屋12": [62.4, 48.3, 64.0, 50.4, 42.4, 55.5], "三国12": [64.0, 58.2, 61.7, 66.3, 63.7, 57.1], "常滑10": [65.5, 51.4, 47.2, 54.1, 24.1, 63.7], "唐津12": [65.8, 48.6, 51.3, 41.1, 62.2, 58.5], "浜名湖9": [57.4, 50.8, 51.1, 43.0, 35.5, 54.4], "宮島11": [59.6, 54.1, 60.8, 60.3, 65.8, 48.4], "常滑11": [67.7, 58.9, 47.0, 52.3, 55.2, 31.7], "児島10": [64.0, 60.9, 60.0, 65.5, 48.9, 55.8], "蒲郡1": [63.7, 52.6, 47.9, 50.0, 47.8, 46.3], "丸亀1": [59.5, 42.1, 47.3, 46.9, 51.8, 23.1], "宮島12": [61.5, 56.0, 48.3, 58.3, 62.3, 62.9], "浜名湖11": [60.9, 57.2, 56.9, 52.3, 49.7, 53.9], "常滑12": [66.0, 59.7, 57.1, 63.9, 51.5, 51.8], "浜名湖12": [60.5, 62.4, 53.8, 63.4, 59.1, 56.0], "児島12": [69.0, 53.1, 58.6, 44.3, 48.8, 47.2], "下関5": [65.1, 43.9, 47.6, 56.6, 50.5, 46.4], "若松5": [61.0, 52.8, 41.5, 62.8, 56.4, 22.0], "下関6": [59.6, 46.0, 45.2, 55.6, 35.6, 54.7], "丸亀7": [61.6, 39.6, 40.6, 59.5, 60.2, 19.0], "下関8": [55.7, 39.5, 51.2, 40.7, 47.2, 50.5], "丸亀8": [57.9, 60.5, 45.5, 53.1, 39.8, 26.4], "若松8": [62.4, 53.1, 57.4, 21.0, 44.2, 30.1], "下関9": [60.2, 42.4, 50.0, 43.9, 35.7, 51.5], "丸亀9": [57.3, 57.8, 43.1, 45.5, 60.2, 41.9], "蒲郡10": [57.9, 42.3, 63.7, 46.1, 52.4, 42.2], "丸亀10": [60.8, 59.5, 60.7, 43.9, 47.3, 40.1], "若松10": [68.2, 48.6, 51.0, 49.7, 61.0, 58.7], "蒲郡11": [62.3, 52.2, 49.6, 53.5, 50.0, 56.4], "下関11": [54.7, 60.0, 55.6, 67.6, 43.8, 43.9], "丸亀11": [65.8, 55.0, 56.7, 61.6, 45.2, 46.9], "若松11": [62.8, 53.9, 50.9, 57.2, 62.4, 50.3], "蒲郡12": [67.2, 59.1, 67.3, 59.1, 58.9, 64.4], "丸亀12": [60.8, 60.2, 60.5, 62.0, 54.1, 53.8], "若松12": [60.9, 56.8, 63.6, 56.3, 62.6, 54.9], "大村10": [56.9, 45.3, 56.2, 57.1, 55.1, 39.4], "大村11": [62.8, 54.8, 53.8, 48.8, 40.4, 45.8], "大村12": [64.5, 54.8, 54.2, 38.3, 48.1, 62.5]};
+function pctLine(label,p){
+  if(!p) return "";
+  return label+'：逃げ'+p["逃げ"].toFixed(1)+'%・差し'+p["差し"].toFixed(1)
+    +'%・まくり'+p["まくり"].toFixed(1)+'%・まくり差し'+p["まくり差し"].toFixed(1)
+    +'%・その他'+p["その他"].toFixed(1)+'%';
+}
+function vectorPredHtml(r){
+  var v=VECTOR_PRED[r.venue+r.race] || r.card_pct;
+  if(!v) return "";
+  var cls=v["逃げ"]>=60?"vp-nige":(v["逃げ"]>=50?"vp-mid":"vp-are");
+  var label=v["逃げ"]>=60?"逃げ寄り":(v["逃げ"]>=50?"中くらい":"荒れ寄り");
+  var guide=r.guide
+    ? '<p class="vectorpred guide">配分目安：逃げ'+r.guide["逃げ"]+'点・差し'+r.guide["差し"]
+      +'点・まくり'+r.guide["まくり"]+'点・まくり差し'+r.guide["まくり差し"]+'点</p>'
+    : "";
+  return '<p class="vectorpred '+cls+'">ベクトル予測：'+label+'（'
+    +pctLine("決まり手",v).replace("決まり手：","")+'）</p>'
+    +'<p class="vectorpred corr">'+pctLine("場補正後",r.corr_pct)+'</p>'
+    +guide;
+}
+/* 的中表示（レースごと）。的中したレースはここに1行足すだけ。
+   書き方: "鳴門1": {result:"1-2-4", pays:[["決まり手率シフト12点",1080]]} */
+var HIT = {"鳴門1": {result:"1-3-4", pays:[["3連単シフト12点",620]]}, "芦屋1": {result:"1-2-3", pays:[["3連単シフト12点",480]]}, "三国1": {result:"1-2-3", pays:[["3連単シフト12点",600]]}, "徳山2": {result:"2-1-3", pays:[["3連単シフト12点",2190]]}, "唐津2": {result:"1-3-2", pays:[["3連単シフト12点",640]]}, "芦屋4": {result:"1-2-4", pays:[["3連単シフト12点",3010]]}, "宮島1": {result:"1-3-6", pays:[["3連単シフト12点",1310]]}, "鳴門4": {result:"1-3-4", pays:[["3連単シフト12点",600]]}, "唐津7": {result:"1-2-4", pays:[["3連単シフト12点",2470]]}, "浜名湖5": {result:"1-3-2", pays:[["3連単シフト12点",1100]]}, "芦屋9": {result:"1-4-3", pays:[["3連単シフト12点",1180]]}, "浜名湖6": {result:"1-2-3", pays:[["3連単シフト12点",660]]}, "芦屋10": {result:"1-4-6", pays:[["3連単シフト12点",910]]}, "宮島8": {result:"4-1-5", pays:[["3連単シフト12点",2480]]}, "芦屋11": {result:"1-4-2", pays:[["3連単シフト12点",2860]]}, "芦屋12": {result:"1-3-4", pays:[["3連単シフト12点",410]]}, "浜名湖9": {result:"1-2-6", pays:[["3連単シフト12点",860]]}, "常滑10": {result:"2-1-4", pays:[["3連単シフト12点",19140]]}, "蒲郡1": {result:"1-3-2", pays:[["3連単シフト12点",1280]]}};
+/* ハズレ表示（レースごと）。外れたレースはここに1行足すだけ。
+   書き方: "宮島11": "1-6-2"（結果の着順）
+   的中表示のあるレースには出ない。見送りレースでも「✕ 見送り」バナーの下に表示される
+   （黒フィルターの上に残すので結果が読める） */
+var MISS = {"徳山3": "3-6-4", "三国3": "3-1-6", "常滑1": "4-5-3", "宮島6": "1-4-5", "常滑6": "5-2-1", "唐津11": "1-4-3", "徳山12": "1-2-5", "唐津12": "3-4-5", "宮島11": "3-1-5", "児島10": "4-2-3", "宮島12": "1-2-3", "常滑11": "5-6-1", "浜名湖11": "3-1-6"};
+/* 見送り判定（データ駆動）: 展示が枠なりでない／中止／S・Aで消しリスクあり、の3つ。
+   危険判定「見送り推奨」だけでは見送り表示にしない（危険判定の文字表示は残す）。
+   B・Cランクで消しリスクありのレースにも付けない。
+   S・Aで消しリスクあり（見送り推奨でない）は展示確認前でも見送り表示にする。
+   TENJI に「枠なりでない」を足せば、そのレースも自動で見送り表示になる */
+function skipInfo(r){
+  var s=TENJI[r.venue+r.race];
+  if(s && s.indexOf("枠なりでない")>=0)
+    return {label:"見送り", reason:"展示が枠なりでない"};
+  if(s && s.indexOf("中止")>=0)
+    return {label:"見送り", reason:"中止"};
+  if((r.rank==="S"||r.rank==="A") && r.risk==="あり")
+    return {label:"見送り", reason:"S・Aで消しリスクあり"};
+  return null;
+}
+(function(){
+  var target=RACES;
+  var checked=target.filter(function(r){return !!TENJI[r.venue+r.race];}).length;
+  var el=document.getElementById("tenji-stat");
+  if(el) el.innerHTML="展示チェック済み <b>"+checked+" / "+target.length+"</b>";
+})();
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function boat(n,big){return '<span class="boat b'+n+(big?" big":"")+'">'+n+'</span>';}
+function combo(c){
+  var parts=c.split("-"), out='<span class="combo">';
+  for(var i=0;i<parts.length;i++){
+    if(i) out+='<em>-</em>';
+    out+='<i class="b'+parts[i]+'">'+parts[i]+'</i>';
+  }
+  return out+'</span>';
+}
+function combos(list){return '<div class="combos">'+list.map(combo).join("")+'</div>';}
+/* フォーメーション表示: groups は艇番の配列の配列（例 [[1],[3,2],[3,2,6,4]]） */
+function fgroup(boats){
+  return '<span class="fgroup">'+boats.map(function(n){
+    return '<i class="b'+n+'">'+n+'</i>';
+  }).join("")+'</span>';
+}
+function formationHtml(label,sub,points,groups){
+  var aria=label+(sub?" "+sub:"")+" フォーメーション "
+    +groups.map(function(g){return g.join(" ");}).join(" - ")+(points?" "+points+"点":"");
+  return '<span class="formation" role="img" aria-label="'+aria+'">'
+    +groups.map(fgroup).join('<span class="fsep" aria-hidden="true">-</span>')
+    +'</span>';
+}
+function subRow(label,sub,points,groups){
+  return '<div class="subrow"><span class="subhead">'+sub+'</span>'
+    +formationHtml(label,sub,points,groups)
+    +'<span class="points">'+points+'点</span></div>';
+}
+function judgeClass(d){
+  if(d==="見送り推奨") return "j-danger";
+  if(d==="押さえ厚め") return "j-warn";
+  return "j-normal";
+}
+/* 資金配分（決まり手率シフト12点用）: オッズを取ったカードの下にだけ出す。
+   ALLOC_ODDS の形: キー「<場><レース>R」→ {fetched:"2027-01-01 08:30 JST頃",
+   odds:{"1-2-3":倍率, ...12点分}}（記載順が表示順）。
+   選択式: 軍資金最小／2,000円／3,000円／5,000円／自由設定（初期値5,000円）。
+   逆オッズ配分・100円単位・各最低100円。トリガミ回避できないときは
+   灰色で「買わない」と表示する。見送りカードでは黒フィルターの下に置く。 */
+var ALLOC_ODDS = {"鳴門1R": {fetched:"2027-01-01 08:35 JST頃", odds:{"1-2-3":7.5,"1-2-4":12.4,"1-3-2":8.4,"1-3-4":6.2,"1-3-5":7.3,"1-4-2":20.3,"1-4-3":12.8,"1-5-2":29.1,"1-5-4":25.4,"2-1-3":68.1,"4-1-3":142.9,"4-2-1":363.5}}, "三国1R": {fetched:"2027-01-01 08:45 JST頃", odds:{"1-2-3":6.5,"1-2-4":13.2,"1-2-5":21.7,"1-3-2":8.7,"1-3-4":9.2,"1-3-6":14.4,"1-4-2":18.8,"1-4-3":18.8,"1-4-5":26.1,"1-4-6":20.7,"2-1-4":133.5,"4-2-6":504.9}}, "徳山2R": {fetched:"2027-01-01 08:56 JST頃", odds:{"1-2-3":8.0,"1-3-2":9.9,"1-3-5":9.8,"1-3-6":58.8,"1-4-3":33.6,"1-4-5":32.4,"1-5-3":17.7,"1-5-4":42.2,"2-1-3":30.3,"3-1-5":46.0,"3-4-6":564.2,"4-2-3":167.6}}, "唐津2R": {fetched:"2027-01-01 09:16 JST頃", odds:{"1-2-3":3.9,"1-2-4":5.7,"1-3-2":7.5,"1-3-4":10.2,"1-3-5":23.2,"1-4-2":9.2,"1-4-3":13.5,"1-5-2":48.0,"1-5-3":53.4,"2-1-4":40.6,"2-4-5":457.4,"3-1-4":94.5}}, "三国3R": {fetched:"2027-01-01 09:37 JST頃", odds:{"1-2-3":10.3,"1-2-5":26.2,"1-3-2":7.4,"1-3-4":5.5,"1-3-5":4.9,"1-3-6":31.2,"1-4-2":34.3,"1-4-3":18.1,"1-5-3":14.8,"2-1-4":223.7,"4-1-5":198.0,"4-1-6":438.3}}, "宮島1R": {fetched:"2027-01-01 10:05 JST頃", odds:{"1-2-3":4.3,"1-2-4":25.8,"1-2-5":15.2,"1-3-2":6.3,"1-3-4":21.7,"1-3-5":6.5,"1-3-6":13.5,"1-5-2":32.2,"1-5-3":19.3,"2-1-3":91.0,"3-1-2":52.9,"3-6-2":848.7}}, "常滑1R": {fetched:"2027-01-01 10:11 JST頃", odds:{"1-2-3":7.3,"1-2-5":29.5,"1-3-2":13.2,"1-3-4":10.2,"1-4-5":16.7,"1-4-6":26.7,"1-5-2":37.1,"1-5-3":17.0,"2-1-5":207.3,"4-3-6":970.9,"4-6-1":263.7,"5-1-6":118.0}}, "鳴門4R": {fetched:"2027-01-01 10:25 JST頃", odds:{"1-2-3":12.2,"1-2-4":17.0,"1-2-5":31.7,"1-3-2":9.0,"1-3-4":6.6,"1-3-5":11.1,"1-4-2":22.6,"1-4-3":15.8,"2-1-3":102.0,"3-1-2":65.8,"3-2-4":193.8,"3-5-2":328.7}}, "浜名湖5R": {fetched:"2027-01-01 12:16 JST頃", odds:{"1-2-3":5.0,"1-2-4":5.8,"1-2-5":35.0,"1-3-2":12.2,"1-3-4":16.2,"1-3-5":45.9,"1-3-6":31.2,"1-4-2":15.4,"1-6-3":108.1,"2-1-3":21.7,"3-1-2":101.0,"3-2-4":132.9}}, "浜名湖6R": {fetched:"2027-01-01 12:49 JST頃", odds:{"1-2-3":8.8,"1-2-4":10.7,"1-2-5":26.2,"1-3-2":8.6,"1-3-4":7.8,"1-4-2":13.3,"1-4-3":12.4,"1-4-5":17.8,"1-5-3":31.7,"1-5-4":37.9,"4-1-5":107.9,"4-3-6":559.2}}, "唐津11R": {fetched:"2027-01-01 13:47 JST頃", odds:{"1-2-3":23.7,"1-2-4":4.8,"1-2-5":13.9,"1-3-2":46.7,"1-3-4":34.6,"1-4-2":3.9,"1-4-5":5.0,"1-5-2":25.3,"1-5-6":38.4,"2-1-4":134.1,"4-1-5":58.4,"4-2-1":195.5}}, "蒲郡1R": {fetched:"2027-01-01 15:12 JST頃", odds:{"1-2-3":4.3,"1-2-4":5.6,"1-2-6":30.0,"1-3-2":12.0,"1-3-4":17.7,"1-3-5":30.0,"1-3-6":46.4,"1-4-2":14.0,"1-4-3":20.8,"1-4-5":29.0,"2-1-4":47.8,"3-2-4":131.3}}, "常滑11R": {fetched:"2027-01-01 15:30 JST頃", odds:{"1-2-3":9.0,"1-2-4":6.7,"1-2-5":4.4,"1-3-2":27.9,"1-3-4":51.8,"1-4-2":21.0,"1-4-5":27.6,"1-5-2":10.8,"1-5-4":27.6,"2-1-3":42.9,"2-4-3":302.5,"4-1-2":97.6}}};
+/* 当てに行く6点: 12点ではトリガミ回避できないカードだけに、軍資金最小配分を併記する。
+   items は [買い目, オッズ, 配分円] の順で、記載順が表示順。 */
+var ALLOC_SIX = {"唐津2R": {total:1400, minReturn:1500,
+  note:"12点の5,000円配分は一番安い戻り4,600円でトリガミ回避できないため買わない。代わりにこの6点。",
+  items:[["1-2-3",3.9,400],["1-2-4",5.7,300],["1-3-2",7.5,200],
+    ["1-4-2",9.2,200],["1-3-4",10.2,200],["2-1-4",40.6,100]]},
+  "唐津11R": {total:1300, minReturn:1390,
+  note:"12点の5,000円配分は一番安い戻り4,740円でトリガミ回避できないため買わない。代わりにこの6点。",
+  items:[["1-4-2",3.9,400],["1-2-4",4.8,300],["1-4-5",5.0,300],
+    ["1-2-5",13.9,100],["1-2-3",23.7,100],["2-1-4",134.1,100]]}};
+function allocSixHtml(key){
+  var six=ALLOC_SIX[key];
+  if(!six) return "";
+  var list=six.items.map(function(it){
+    return '<div class="alloc-item">'+combo(it[0])
+      +'<span class="alloc-amount">'+yen(it[2])+'円</span>'
+      +'<span class="alloc-odds">オッズ '+it[1].toFixed(1)+'倍</span></div>';
+  }).join("");
+  var missResult=MISS[key.replace(/R$/,"")];
+  var sixMiss=missResult && !six.items.some(function(it){return it[0]===missResult;});
+  return '<div class="alloc-six"><p class="alloc-head">当てに行く6点（軍資金最小）</p>'
+    +(sixMiss ? '<p class="alloc-note">当てに行く6点もハズレ</p>' : '')
+    +'<p class="alloc-note">'+esc(six.note)+'</p>'
+    +'<p class="alloc-summary">合計 <b>'+yen(six.total)+'円</b>・一番安い戻り <b>'
+    +yen(six.minReturn)+'円</b>（トリガミ回避できる）</p>'
+    +'<div class="alloc-list">'+list+'</div></div>';
+}
+var ALLOC_MODES=[
+  {id:"min", label:"軍資金最小"},
+  {id:"2000", label:"2,000円"},
+  {id:"3000", label:"3,000円"},
+  {id:"5000", label:"5,000円"}
+];
+function yen(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+/* 固定合計の逆オッズ配分: 当たったときの戻りの一番小さいものが最大になる分け方。
+   目標の戻り R に対して必要な口数 ceil(R/(100*オッズ)) の合計が予算口数以下なら
+   R は達成可能（単調）なので、二分探索で最大の R を求め、余りは戻りが一番
+   小さい買い目から足す。予算が買い目数×100円未満なら null。 */
+function allocateStakes(odds,budget){
+  var combos=Object.keys(odds);
+  var totalUnits=Math.floor(budget/100);
+  if(totalUnits<combos.length) return null;
+  function unitsFor(ret){
+    var u={}, sum=0;
+    combos.forEach(function(c){
+      u[c]=Math.max(1,Math.ceil(ret/(100*odds[c])-1e-9));
+      sum+=u[c];
+    });
+    return {units:u, sum:sum};
+  }
+  var lo=0, hi=budget*Math.max.apply(null,combos.map(function(c){return odds[c];}));
+  for(var i=0;i<60;i++){
+    var mid=(lo+hi)/2;
+    if(unitsFor(mid).sum<=totalUnits) lo=mid; else hi=mid;
+  }
+  var units=unitsFor(lo).units;
+  function sumUnits(){ var s=0; combos.forEach(function(c){ s+=units[c]; }); return s; }
+  while(sumUnits()>totalUnits){
+    var donor=null, donorRet=null;
+    combos.forEach(function(c){
+      if(units[c]<=1) return;
+      var r=units[c]*100*odds[c];
+      if(donorRet===null || r>donorRet){ donorRet=r; donor=c; }
+    });
+    if(!donor) break;
+    units[donor]-=1;
+  }
+  while(sumUnits()<totalUnits){
+    var recip=null, recipRet=null;
+    combos.forEach(function(c){
+      var r=units[c]*100*odds[c];
+      if(recipRet===null || r<recipRet){ recipRet=r; recip=c; }
+    });
+    units[recip]+=1;
+  }
+  var stakes={}, returns={}, minReturn=Infinity, maxReturn=-Infinity, totalStake=0;
+  combos.forEach(function(c){
+    stakes[c]=units[c]*100;
+    returns[c]=Math.round(stakes[c]*odds[c]);
+    if(returns[c]<minReturn) minReturn=returns[c];
+    if(returns[c]>maxReturn) maxReturn=returns[c];
+    totalStake+=stakes[c];
+  });
+  return {budget:budget, stakes:stakes, returns:returns,
+    minReturn:minReturn, maxReturn:maxReturn, totalStake:totalStake};
+}
+/* 軍資金最小: 合計 U 口で戻りが合計以上になる条件は
+   sum(ceil(U/オッズ)) <= U。左辺が U より大きい間は、その間の合計も
+   すべて不成立なので、U を左辺まで飛ばして一番小さい成立合計を探す。
+   逆オッズの合計が1以上なら（等号の特殊例を除き）作れないので null。 */
+function allocateMin(odds){
+  var combos=Object.keys(odds);
+  var q=0;
+  combos.forEach(function(c){ q+=1/odds[c]; });
+  if(q>=1) return null;
+  var units=combos.length;
+  for(var guard=0; guard<10000; guard++){
+    var need=0;
+    combos.forEach(function(c){ need+=Math.max(1,Math.ceil(units/odds[c]-1e-9)); });
+    if(need<=units) break;
+    units=need;
+  }
+  var res=allocateStakes(odds,units*100);
+  return (res && res.minReturn>=res.budget) ? res : null;
+}
+function allocHtml(r){
+  var key=r.venue+r.race+"R";
+  var data=ALLOC_ODDS[key];
+  if(!data) return "";
+  var modeBtns=ALLOC_MODES.map(function(m){
+    return '<button type="button" data-alloc-mode="'+m.id+'" aria-pressed="'+(m.id==="5000")+'">'
+      +esc(m.label)+'</button>';
+  }).join("");
+  return '<div class="alloc" data-alloc="'+esc(key)+'" data-mode="5000" data-free="5000">'
+    +'<p class="alloc-head">資金配分 <span class="alloc-fetched">（オッズ取得: '+esc(data.fetched)+'）</span></p>'
+    +'<div class="alloc-btns" role="group" aria-label="軍資金の選び方">'+modeBtns
+    +'<label class="alloc-free">自由設定 '
+    +'<input type="number" inputmode="numeric" min="100" step="100" value="5000" '
+    +'data-alloc-input aria-label="軍資金を自由設定（100円単位）"> 円</label></div>'
+    +'<div class="alloc-result"></div>'
+    +allocSixHtml(key)
+    +'</div>';
+}
+function renderAlloc(el){
+  var data=ALLOC_ODDS[el.getAttribute("data-alloc")];
+  if(!data) return;
+  var mode=el.getAttribute("data-mode")||"5000";
+  el.querySelectorAll("[data-alloc-mode]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-alloc-mode")===mode ? "true":"false");
+  });
+  var input=el.querySelector("[data-alloc-input]");
+  if(input && document.activeElement!==input)
+    input.value=parseInt(el.getAttribute("data-free"),10)||5000;
+  var odds=data.odds;
+  var count=Object.keys(odds).length;
+  var resultEl=el.querySelector(".alloc-result");
+  var res=null, budget=null;
+  if(mode==="min"){
+    res=allocateMin(odds);
+    if(res) budget=res.budget;
+  }else{
+    budget=(mode==="free")
+      ? (parseInt(el.getAttribute("data-free"),10)||5000)
+      : parseInt(mode,10);
+    if(budget<count*100){
+      resultEl.className="alloc-result ng";
+      resultEl.innerHTML='<div class="alloc-nobuy">買わない（最低'+yen(count*100)+'円必要）</div>'
+        +'<p class="alloc-note">軍資金'+yen(budget)+'円では'+count+'点すべてに最低100円ずつ配れません。</p>';
+      return;
+    }
+    res=allocateStakes(odds,budget);
+  }
+  if(!res || res.minReturn<budget){
+    var listNg=Object.keys(odds).map(function(c){
+      var stake=res ? res.stakes[c] : 100;
+      return '<div class="alloc-item">'+combo(c)
+        +'<span class="alloc-amount">'+yen(stake)+'円</span>'
+        +'<span class="alloc-odds">オッズ '+odds[c].toFixed(1)+'倍</span></div>';
+    }).join("");
+    resultEl.className="alloc-result ng";
+    resultEl.innerHTML='<div class="alloc-nobuy">買わない（トリガミ回避できない）</div>'
+      +(res
+        ? '<p class="alloc-summary">一番安い戻り <b>'+yen(res.minReturn)+'円</b>（合計'+yen(budget)+'円）</p>'
+        : '<p class="alloc-note">この12点では、どの合計でも当たったときの戻りが合計以上になりません。</p>')
+      +'<div class="alloc-list">'+listNg+'</div>';
+    return;
+  }
+  var list=Object.keys(odds).map(function(c){
+    return '<div class="alloc-item">'+combo(c)
+      +'<span class="alloc-amount">'+yen(res.stakes[c])+'円</span>'
+      +'<span class="alloc-odds">オッズ '+odds[c].toFixed(1)+'倍</span></div>';
+  }).join("");
+  resultEl.className="alloc-result";
+  resultEl.innerHTML='<p class="alloc-summary">'
+    +(mode==="min" ? '軍資金最小 合計 <b>'+yen(budget)+'円</b>・' : '合計 <b>'+yen(budget)+'円</b>・')
+    +'一番安い戻り <b>'+yen(res.minReturn)+'円</b></p>'
+    +'<div class="alloc-list">'+list+'</div>';
+}
+function initAllocs(){
+  document.querySelectorAll(".alloc").forEach(function(el){
+    if(!el.hasAttribute("data-ready")){
+      el.setAttribute("data-ready","1");
+      renderAlloc(el);
+    }
+  });
+}
+/* 同じレースが複数タブに出ても、各表示の .alloc 要素ごとに状態を持つので独立に動く */
+document.addEventListener("click",function(e){
+  if(!e.target.closest) return;
+  var b=e.target.closest("[data-alloc-mode]");
+  if(!b) return;
+  var el=b.closest(".alloc");
+  if(!el) return;
+  el.setAttribute("data-mode",b.getAttribute("data-alloc-mode"));
+  renderAlloc(el);
+});
+document.addEventListener("input",function(e){
+  var inp=e.target;
+  if(!inp.hasAttribute || !inp.hasAttribute("data-alloc-input")) return;
+  var el=inp.closest(".alloc");
+  if(!el) return;
+  var v=parseInt(inp.value,10);
+  if(v>=100 && v%100===0){
+    el.setAttribute("data-free",v);
+    el.setAttribute("data-mode","free");
+    renderAlloc(el);
+  }
+});
+document.addEventListener("change",function(e){
+  var inp=e.target;
+  if(!inp.hasAttribute || !inp.hasAttribute("data-alloc-input")) return;
+  var el=inp.closest(".alloc");
+  if(!el) return;
+  var v=parseInt(inp.value,10);
+  if(isNaN(v)) v=parseInt(el.getAttribute("data-free"),10)||5000;
+  v=Math.max(100,Math.round(v/100)*100);
+  inp.value=v;
+  el.setAttribute("data-free",v);
+  el.setAttribute("data-mode","free");
+  renderAlloc(el);
+});
+function card(r,prefix,isNext){
+  var id=prefix+"-"+r.venue+r.race;
+  var ability=ABILITY[r.venue+r.race];
+  function abilityHtml(n){
+    return ability && typeof ability[n-1]==="number"
+      ? '<span class="ability">'+ability[n-1].toFixed(1)+'</span>' : "";
+  }
+  var order=r.order.map(function(n,i){
+    return '<div class="pick"><span class="mark">'+MARKS[i]+'</span>'+boat(n,i===0)+abilityHtml(n)+'</div>';
+  }).join("");
+  order+='<div class="pick cut"><span class="mark">消し</span>'+boat(r.cut)+abilityHtml(r.cut)+'</div>';
+  var abilityHead=ability
+    ? '<p class="abilityhead">実力値（偏差値・50が真ん中、大きいほど強い）艇の下の数字</p>' : "";
+  var fund = "";
+  var risk = r.risk==="あり"
+    ? '<span class="j-risk">消しリスク あり（⑤との差 '+r.diff+'点）</span>'
+    : '<span class="j-norisk">消しリスク なし（⑤との差 '+r.diff+'点）</span>';
+  var windNote = '';
+  /* 決まり手率シフト12点: formation の各行（例「1－2－34」）をそのまま行表示し、
+     展開した12点（hand）も小さく併記する */
+  var shiftRows=(r.formation||[]).map(function(line){
+    var groups=line.split("－").map(function(g){
+      return g.split("").map(function(d){ return parseInt(d,10); });
+    });
+    return '<div class="shiftrow">'+formationHtml("決まり手率シフト12点",line,0,groups)+'</div>';
+  }).join("");
+  var handNote=r.hand
+    ? '<p class="handlabel">展開した12点</p>'+combos(r.hand)
+    : "";
+  var liveUrl=LIVE_URLS[r.venue];
+  var liveBtn=liveUrl
+    ? '<a class="livebtn" href="'+liveUrl+'" target="_blank" rel="noopener">'
+      +'<span class="livedot" aria-hidden="true"></span>'+esc(r.venue)+' 公式ライブ配信を見る</a>'
+    : '';
+  var hit="";
+  var hitInfo=HIT[r.venue+r.race];
+  if(hitInfo){
+    var sixInfo=ALLOC_SIX[r.venue+r.race+"R"];
+    var sixHit=sixInfo && sixInfo.items.some(function(it){return it[0]===hitInfo.result;});
+    hit='<div class="hitbanner" role="status">'
+      +'<span class="hitbadge"><span class="target" aria-hidden="true">🎯</span>的中</span>'
+      +'<span class="hitresult">結果 '+combo(hitInfo.result)+'</span>'
+      +hitInfo.pays.map(function(p){
+        return '<span class="hitpay"><small>'+esc(p[0])+'</small><b>'+esc(p[1])+'</b></span>';
+      }).join("")
+      +(sixHit ? '<span class="hitnote">当てに行く6点も的中🎯（'+esc(hitInfo.result)+'）</span>' : '')
+      +'</div>';
+  }
+  var miss="";
+  var missResult=MISS[r.venue+r.race];
+  if(!hit && missResult){
+    miss='<div class="missbanner" role="status">'
+      +'<span class="missbadge">ハズレ</span>'
+      +'<span class="missresult">結果 '+combo(missResult)+'</span>'
+      +'</div>';
+  }
+  var cancel="";
+  var tenji=tenjiStatus(r);
+  var soonBadge="";
+  if(prefix==="soon"){
+    var mins=Math.max(0,Math.round((deadlineDate(r)-new Date())/60000));
+    var left=mins>=60 ? Math.floor(mins/60)+"時間"+(mins%60? (mins%60)+"分":"") : mins+"分";
+    soonBadge=isNext
+      ? '<span class="nextbadge">次の締切・あと'+left+'</span>'
+      : '<span class="soonbadge'+(mins<=15?' urgent':'')+'">締切まであと'+left+'</span>';
+  }
+  var skip=skipInfo(r);
+  var skipBanner=(skip && !cancel)
+    ? '<div class="skipbanner" role="status">'
+      +'<span class="skipbadge"><span class="x" aria-hidden="true">✕</span>見送り</span>'
+      +'</div>'
+    : "";
+  return '<article class="card'+(hit?' hit':'')+(miss?' miss':'')+(cancel?' cancelled':'')+(skip?' skip':'')+(isNext?' next':'')+'" id="'+id+'">'
+    +'<div class="chead">'+escapeRankBadge(r.venue)+'<span class="place">'+esc(r.venue)+' '+r.race+'R</span>'
+    +'<span class="dead">締切 '+r.deadline+'</span>'
+    +'<span class="rank '+r.rank+'">'+r.rank+(typeof r.pts==="number" ? ' <small>('+r.pts+'点)</small>' : '')+'</span></div>'
+    +cancel
+    +skipBanner
+    +hit
+    +miss
+    +'<div class="statusrow">'+soonBadge+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+(r.rev?'<span class="fund">'+esc(r.rev)+'</span>':'')+fund+'</div>'
+    +vectorPredHtml(r)
+    +abilityHead
+    +'<div class="order">'+order+'</div>'
+    +(r.boat1 ? '<p class="boat1name">1号艇 '+esc(r.boat1)+' ／ 消し '+r.cut+'号艇 '+esc(r.cut_name||"")+'</p>' : '')
+    +'<div class="judge"><span class="'+judgeClass(r.danger)+'">危険判定：'+esc(r.danger)+'</span>'+risk+windNote+'</div>'
+    +'<p class="reason">'+esc(r.reason)+'</p>'
+    +'<div class="bets">'
+    +'<div class="betform tri"><div class="bethead"><span class="betlab"><span class="kind">決まり手率シフト</span></span>'
+    +'<span class="points">12点</span></div>'
+    +'<div class="shiftrows">'+shiftRows+'</div>'+handNote
+    +'</div></div>'+allocHtml(r)+liveBtn+'</article>';
+}
+function indexChips(list,prefix){
+  return '<div class="index" aria-label="目次">'+list.map(function(r){
+    var skip=skipInfo(r);
+    return '<a href="#'+prefix+"-"+r.venue+r.race+'"'+(skip?' class="skip"':'')
+      +' aria-label="'+r.rank+'ランク '+esc(r.venue)+r.race+'R 締切'+r.deadline
+      +(skip?' '+skip.label:'')+'">'
+      +'<span class="rbadge '+r.rank+'" aria-hidden="true">'+r.rank+'</span>'
+      +esc(r.venue)+r.race+'R <span class="t">'+r.deadline+'</span>'
+      +(skip?'<span class="skipmark" aria-hidden="true">✕ '+skip.label+'</span>':'')
+      +'</a>';
+  }).join("")+'</div>';
+}
+function renderList(el,list,prefix,emptyMsg,leadHtml){
+  if(!list.length){
+    el.innerHTML=(leadHtml||"")+'<div class="empty">'+emptyMsg+'</div>';
+    return;
+  }
+  el.innerHTML=(leadHtml||"")+indexChips(list,prefix)
+    +list.map(function(r,i){return card(r,prefix,prefix==="soon"&&i===0);}).join("");
+}
+/* 直近／確定の振り分け: 閲覧時の現在時刻と、データの日付（ページ上部の日付表示）の締切時刻で判定。
+   日付をここに固定すると、翌日のデータに差し替えた時に全レースが確定側へ入って直近が0件になるため、
+   必ず表示中のデータの日付から取る。 */
+var RACE_DATE=(function(){
+  var el=document.querySelector(".date");
+  var m=el&&el.textContent.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if(m) return [parseInt(m[1],10),parseInt(m[2],10)-1,parseInt(m[3],10)];
+  return [2027,0,1];
+})();
+function deadlineDate(r){
+  /* 締切時刻は日本時間。端末のタイムゾーンによらず判定できるようUTC換算で返す */
+  var p=r.deadline.split(":");
+  return new Date(Date.UTC(RACE_DATE[0],RACE_DATE[1],RACE_DATE[2],parseInt(p[0],10)-9,parseInt(p[1],10),0));
+}
+function isDone(r,now){ return deadlineDate(r)<=now; }
+var soonDoneSig="";
+function renderSoonDone(){
+  var now=new Date();
+  var sorted=RACES.slice().sort(function(a,b){return deadlineDate(a)-deadlineDate(b);});
+  var soon=sorted.filter(function(r){return !isDone(r,now);});
+  /* 確定タブは締切が新しい（最近締切を過ぎた）レースが上になる降順。
+     目次チップも同じ done リストから作られるので同じ降順になる */
+  var done=sorted.filter(function(r){return isDone(r,now);}).reverse();
+  soonDoneSig=soon.length+"/"+done.length;
+  document.getElementById("cnt-soon").textContent=soon.length+"レース";
+  document.getElementById("cnt-done").textContent=done.length+"レース";
+  var soonLead=soon.length
+    ? '<div class="sectionlead">次の締切は <b>'+esc(soon[0].venue)+' '+soon[0].race+'R（'+soon[0].deadline+'）</b>'
+      +'<span class="sub">現在時刻以降に締切が来るレースを締切順に表示しています。締切を過ぎたレースは「確定」タブへ移ります。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>'
+    : "";
+  renderList(document.getElementById("view-soon"),soon,"soon",
+    "本日のレースはすべて締切を過ぎました。結果は「確定」タブで確認してください。",soonLead);
+  var doneLead='<div class="sectionlead">確定したレース <b>'+done.length+'レース</b>'
+    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を、締切が新しいレースから順に表示しています。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>';
+  renderList(document.getElementById("view-done"),done,"done",
+    "まだ締切を過ぎたレースはありません。",doneLead);
+  initAllocs();
+}
+renderSoonDone();
+/* 開いたまま締切をまたいだら自動で振り分け直す（30秒ごと確認） */
+setInterval(function(){
+  var now=new Date();
+  var sig=RACES.filter(function(r){return !isDone(r,now);}).length
+    +"/"+RACES.filter(function(r){return isDone(r,now);}).length;
+  if(sig!==soonDoneSig) renderSoonDone();
+},30000);
+var sa=RACES.filter(function(r){return r.rank==="S"||r.rank==="A";});
+renderList(document.getElementById("view-sa"),sa,"sa","",
+  '<div class="sectionlead">S・Aランク <b>'+sa.length+'レース</b>'
+  +'<span class="sub">見送りレースは、黒いフィルターがかかったカードと「✕ 見送り」チップで表示されます。</span></div>');
+
+var venues=[];
+RACES.forEach(function(r){ if(venues.indexOf(r.venue)<0) venues.push(r.venue); });
+var vhtml='<div class="index" aria-label="場の目次">'+venues.map(function(v){
+  var n=RACES.filter(function(r){return r.venue===v;}).length;
+  return '<a href="#venue-'+v+'">'+esc(v)+' <span class="t">'+n+'レース</span></a>';
+}).join("")+'</div>';
+venues.forEach(function(v){
+  var list=RACES.filter(function(r){return r.venue===v;})
+    .slice().sort(function(a,b){return a.race-b.race;});
+  vhtml+='<h2 class="venue" id="venue-'+v+'">'+escapeRankBadge(v)+esc(v)+'<span class="cnt">'+list.length+'レース</span></h2>'
+    +indexChips(list,"v")
+    +list.map(function(r){return card(r,"v");}).join("");
+});
+document.getElementById("view-venue").innerHTML=vhtml;
+initAllocs();
+
+var tabs=document.querySelectorAll("nav.tabs button");
+tabs.forEach(function(btn){
+  btn.addEventListener("click",function(){
+    tabs.forEach(function(b){b.setAttribute("aria-selected", b===btn ? "true":"false");});
+    ["soon","done","sa","venue","archive"].forEach(function(v){
+      document.getElementById("view-"+v).classList.toggle("hidden", v!==btn.dataset.view);
+    });
+    window.scrollTo({top:0});
+  });
+});
+
+/* 過去の結果アーカイブ。新しい日は先頭に1件足すだけ。
+   数字は答え合わせファイルと資金繰り記録の内容そのまま。無い項目は「—」。 */
+var ARCHIVE = [
+  {date:"2026年12月29日（火）", races:"64レース",
+   trioHit:"検証⑤⑥のみ", trioRate:"—",
+   trioSub:"3連複は資金配分つき検証パターン⑤⑥のみ（資金繰りはストップ中）",
+   triHit:"旧形式（主） 21/64・旧形式A 6/64・旧形式B 15/64 的中", triRate:"旧形式（主）60.2%／A103.4%／B102.5%",
+   triSub:"旧形式（主）＋A 27/64・81.8%／旧形式（主）＋B 36/64・81.4%（各100円均等・参考値）",
+   rankLabel:"3連単旧形式6点",
+   ranks:[["S","2/10 的中","19.0%"],["A","10/17 的中","98.4%"],["B","4/17 的中","45.3%"],["C","5/20 的中","61.0%"]],
+   bank:"—", bankSub:"資金繰り集計はストップ中"},
+  {date:"2026年12月28日（月）", races:"49レース",
+   trioHit:"集計ストップ", trioRate:"—",
+   trioSub:"3連複の集計は2026-12-28決定でストップ（3連単中心）",
+   triHit:"旧形式（主） 18/49・旧形式A 2/49・旧形式B 10/49 的中", triRate:"旧形式（主）69.3%／A25.6%／B81.3%",
+   triSub:"旧形式（主）＋A 20/49・47.5%／旧形式（主）＋B 28/49・75.3%（各100円均等・参考値）",
+   rankLabel:"3連単旧形式6点",
+   ranks:[["S","4/9 的中","50.6%"],["A","7/15 的中","102.1%"],["B","2/11 的中","31.1%"],["C","5/14 的中","76.3%"]],
+   bank:"—", bankSub:"資金繰り集計は2026-12-28決定でストップ"},
+  {date:"2026年12月27日（日）", races:"50レース",
+   trioHit:"37/50 的中", trioRate:"72.1%",
+   trioSub:"旧形式（主） 32/50・90.3%／旧形式（副） 5/50・44.7%",
+   triHit:"旧形式（主） 27/50・旧形式A 3/50・旧形式B 8/50 的中", triRate:"旧形式（主）71.8%／A58.2%／B63.1%",
+   triSub:"旧形式（主）＋A 30/50・65.0%／旧形式（主）＋B 35/50・67.4%",
+   ranks:[["S","5/6 的中","35.3%"],["A","14/17 的中","80.5%"],["B","14/17 的中","100.9%"],["C","4/10 的中","30.8%"]],
+   bank:"240円", bankSub:"資金繰り第2回残高（3,000円開始・19レース買う扱い・17的中、残高500円未満で終了）"},
+  {date:"2026年12月26日（土）", races:"35レース（予想38レース・中止3レースを除く）",
+   trioHit:"25/35 的中", trioRate:"78.5%",
+   trioSub:"旧形式（主） 18/35・64.8%／旧形式（副） 7/35・99.0%",
+   triHit:"旧形式（主） 17/35・旧形式A 1/35・旧形式B 7/35 的中", triRate:"旧形式（主）87.1%／A10.8%／B95.6%",
+   triSub:"旧形式（主）＋A 18/35・49.0%／旧形式（主）＋B 24/35・91.4%",
+   ranks:[["S","3/4 的中","51.5%"],["A","9/14 的中","88.9%"],["B","6/9 的中","72.2%"],["C","7/8 的中","80.8%"]],
+   bank:"150円", bankSub:"資金繰り残高（1,810円開始・11レース買う扱い・8的中、残高500円未満で終了）"},
+  {date:"2026年12月25日（金）", races:"46レース（予想52レース・中止6レースを除く）",
+   trioHit:"39/46 的中", trioRate:"95.6%",
+   trioSub:"旧形式（主） 31/46・101.3%／旧形式（副） 8/46・87.0%",
+   triHit:"合計 30/46 的中", triRate:"68.4%",
+   triSub:"旧形式（主） 28/46・100.2%／旧形式（副） 2/46・36.6%",
+   ranks:[["S","3/4 的中","85.0%"],["A","11/13 的中","84.5%"],["B","12/15 的中","122.5%"],["C","13/14 的中","80.0%"]],
+   bank:"1,810円", bankSub:"資金繰り残高（3,000円開始・12レース買う扱い）"},
+  {date:"2026年12月24日（木）", races:"40レース",
+   trioHit:"30/40 的中", trioRate:"92.2%",
+   trioSub:"旧形式（主） 19/40・55.8%／旧形式（副） 11/40・146.6%",
+   triHit:"合計 23/40 的中", triRate:"77.0%",
+   triSub:"旧形式（主） 20/40・74.0%／旧形式（副） 3/40・80.0%",
+   ranks:[["S","4/4 的中","146.5%"],["A","8/8 的中","119.5%"],["B","8/11 的中","101.6%"],["C","10/17 的中","60.4%"]],
+   bank:"—", bankSub:"資金繰り残高"},
+  {date:"2026年12月23日（水）", races:"22レース",
+   trioHit:"19/22 的中", trioRate:"96.0%",
+   trioSub:"",
+   triHit:"旧形式（主） 12/22・旧形式（副） 2/22 的中", triRate:"合計 80.2%",
+   triSub:"旧形式（主） 114.1%／旧形式（副） 46.4%",
+   ranks:[["S","—","—"],["A","—","—"],["B","—","—"],["C","—","—"]],
+   bank:"—", bankSub:"資金繰り残高"}
+];
+/* 的中表示の「的中数/対象数」の直後に的中率を足す（例: 39/46（84.8%）的中）。
+   %は表示済みの的中数÷対象数から小数1桁で計算。「—」など分数でない表示はそのまま。 */
+function hitRateText(hit){
+  return String(hit).replace(/(\d+)\/(\d+)/g,function(m,num,den){
+    den=parseInt(den,10);
+    if(!den) return m;
+    return m+'（'+(parseInt(num,10)/den*100).toFixed(1)+'%）';
+  }).replace(/） 的中/g,'）的中');
+}
+function arcStat(kind,label,hit,rate,sub){
+  return '<div class="arc-stat '+kind+'"><span class="arc-kind">'+label+'</span>'
+    +'<span class="arc-hit">'+esc(hitRateText(hit))+'</span>'
+    +'<span class="arc-rate">回収率 <b>'+esc(rate)+'</b></span>'
+    +(sub?'<span class="arc-sub">'+esc(sub)+'</span>':'')+'</div>';
+}
+function arcRanks(ranks,label){
+  if(!ranks) return "";
+  return '<div class="arc-ranks"><h3>ランク別的中 <small>（'+esc(label||"3連複5点")+'）</small></h3>'
+    +'<div class="rankgrid">'+ranks.map(function(r){
+      return '<div class="rankchip '+esc(r[0])+'"><span class="rlab">'+esc(r[0])+'ランク</span>'
+        +'<span class="rhit">'+esc(hitRateText(r[1]))+'</span>'
+        +'<span class="rrate">回収率 <b>'+esc(r[2])+'</b></span></div>';
+    }).join("")+'</div></div>';
+}
+document.getElementById("archive-list").innerHTML=ARCHIVE.map(function(d){
+  return '<article class="arc-card"><div class="arc-head">'
+    +'<span class="arc-date">'+esc(d.date)+'</span>'
+    +'<span class="arc-races">対象 '+esc(d.races)+'</span>'
+    +'<span class="arc-bank"><b>'+esc(d.bank)+'</b><small>'+esc(d.bankSub)+'</small></span>'
+    +'</div><div class="arc-grid">'
+    +arcStat("trio","3連複",d.trioHit,d.trioRate,d.trioSub)
+    +arcStat("tri","3連単",d.triHit,d.triRate,d.triSub)
+    +'</div>'+arcRanks(d.ranks,d.rankLabel)+'</article>';
+}).join("");
+</script>
+</body>
+</html>
