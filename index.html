@@ -944,9 +944,12 @@ function renderSoonDone(){
   soonDoneSig=soon.length+"/"+done.length;
   document.getElementById("cnt-soon").textContent=soon.length+"レース";
   document.getElementById("cnt-done").textContent=done.length+"レース";
+  var soonAlloc=soon.filter(function(r){return !!ALLOC_ODDS[r.venue+r.race+"R"];}).length;
+  var doneAlloc=done.filter(function(r){return !!ALLOC_ODDS[r.venue+r.race+"R"];}).length;
   var soonLead=soon.length
     ? '<div class="sectionlead">次の締切は <b>'+esc(soon[0].venue)+' '+soon[0].race+'R（'+soon[0].deadline+'）</b>'
-      +'<span class="sub">現在時刻以降に締切が来るレースを締切順に表示しています。締切を過ぎたレースは「確定」タブへ移ります。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>'
+      +'<span class="sub">現在時刻以降に締切が来るレースを締切順に表示しています。締切を過ぎたレースは「確定」タブへ移ります。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。'
+      +'資金配分は、対象レースの締切5分前にオッズを取れたカードだけに表示します。今「直近」で配分表示があるカードは'+soonAlloc+'枚です。配分済みのレースは「確定」タブ（配分表示'+doneAlloc+'枚）や「S・A」タブのカードの下で見られます。</span></div>'
     : "";
   renderList(document.getElementById("view-soon"),soon,"soon",
     "本日のレースはすべて締切を過ぎました。結果は「確定」タブで確認してください。",soonLead);
