@@ -515,6 +515,18 @@ function skipInfo(r){
     return {label:"見送り", reason:"S・Aで消しリスクあり"};
   return null;
 }
+/* 結果が入っているか（的中／ハズレ／中止）。確定タブの並び・件数と
+   「結果未確認」表示は、すべてこの判定から数える（固定値を書かない） */
+function isCancelled(r){
+  var s=TENJI[r.venue+r.race];
+  return !!(s && s.indexOf("中止")>=0);
+}
+function resultKind(r){
+  if(HIT[r.venue+r.race]) return "hit";
+  if(MISS[r.venue+r.race]) return "miss";
+  if(isCancelled(r)) return "cancel";
+  return null;
+}
 (function(){
   var target=RACES;
   var checked=target.filter(function(r){return !!TENJI[r.venue+r.race];}).length;
@@ -866,7 +878,18 @@ function card(r,prefix,isNext){
       +'<span class="missresult">結果 '+combo(missResult)+'</span>'
       +'</div>';
   }
-  var cancel="";
+  /* 中止は大きな「中止」バナーで出す。見送りの黒フィルターは残し、
+     バナーはフィルターの上に置く（.card.skip .cancelbanner の z-index）。
+     中止のときは「✕ 見送り」バナーは出さない（下の skipBanner の条件） */
+  var cancel=isCancelled(r)
+    ? '<div class="cancelbanner" role="status">'
+      +'<span class="cancelbadge">中止</span>'
+      +'<span class="cancelnote">このレースは中止です</span>'
+      +'</div>'
+    : "";
+  /* 結果未確認の表示は確定タブだけ（他タブには付けない） */
+  var resultWait=(prefix==="done" && !resultKind(r))
+    ? '<span class="tenji tenji-wait" role="status">結果未確認</span>' : "";
   var tenji=tenjiStatus(r);
   var soonBadge="";
   if(prefix==="soon"){
@@ -890,7 +913,7 @@ function card(r,prefix,isNext){
     +skipBanner
     +hit
     +miss
-    +'<div class="statusrow">'+soonBadge+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+(r.provisional?'<span class="provbadge">ランク暫定（1号艇A1でない）</span>':'')+(r.rev?'<span class="fund">'+esc(r.rev)+'</span>':'')+fund+'</div>'
+    +'<div class="statusrow">'+soonBadge+resultWait+'<span class="tenji '+tenji.cls+'" role="status">'+esc(tenji.label)+'</span>'+(r.provisional?'<span class="provbadge">ランク暫定（1号艇A1でない）</span>':'')+(r.rev?'<span class="fund">'+esc(r.rev)+'</span>':'')+fund+'</div>'
     +vectorPredHtml(r)
     +abilityHead
     +'<div class="order">'+order+'</div>'
@@ -943,9 +966,15 @@ function renderSoonDone(){
   var now=new Date();
   var sorted=RACES.slice().sort(function(a,b){return deadlineDate(a)-deadlineDate(b);});
   var soon=sorted.filter(function(r){return !isDone(r,now);});
-  /* 確定タブは締切が新しい（最近締切を過ぎた）レースが上になる降順。
-     目次チップも同じ done リストから作られるので同じ降順になる */
-  var done=sorted.filter(function(r){return isDone(r,now);}).reverse();
+  /* 確定タブは、結果が入っているレース（的中・ハズレ・中止）を先に、
+     その中では締切が新しい順。結果未確認のレースはその後に締切が新しい順。
+     結果未確認のBランク（夜の答え合わせで確認）が上を埋めて、
+     結果の入ったS・Aが下に埋もれないようにする。
+     目次チップも同じ done リストから作られるので同じ並びになる */
+  var doneByDeadline=sorted.filter(function(r){return isDone(r,now);}).reverse();
+  var doneConfirmed=doneByDeadline.filter(function(r){return !!resultKind(r);});
+  var doneWaiting=doneByDeadline.filter(function(r){return !resultKind(r);});
+  var done=doneConfirmed.concat(doneWaiting);
   soonDoneSig=soon.length+"/"+done.length;
   document.getElementById("cnt-soon").textContent=soon.length+"レース";
   document.getElementById("cnt-done").textContent=done.length+"レース";
@@ -958,8 +987,14 @@ function renderSoonDone(){
     : "";
   renderList(document.getElementById("view-soon"),soon,"soon",
     "本日のレースはすべて締切を過ぎました。結果は「確定」タブで確認してください。",soonLead);
+  var doneHit=done.filter(function(r){return resultKind(r)==="hit";}).length;
+  var doneMiss=done.filter(function(r){return resultKind(r)==="miss";}).length;
+  var doneCancel=done.filter(function(r){return resultKind(r)==="cancel";}).length;
   var doneLead='<div class="sectionlead">確定したレース <b>'+done.length+'レース</b>'
-    +'<span class="sub">締切を過ぎたレース（的中・中止を含む）を、締切が新しいレースから順に表示しています。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>';
+    +'　結果確認済み'+doneConfirmed.length+'レース'
+    +'（的中'+doneHit+'・ハズレ'+doneMiss+'・中止'+doneCancel+'）'
+    +'／結果未確認'+doneWaiting.length+'レース'
+    +'<span class="sub">結果が入っているレースを先に、その後は結果未確認のレースを、どちらも締切が新しい順に表示しています。黒いフィルターがかかったカードと「✕ 見送り」チップは見送りレースです。</span></div>';
   renderList(document.getElementById("view-done"),done,"done",
     "まだ締切を過ぎたレースはありません。",doneLead);
   initAllocs();
