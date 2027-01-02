@@ -800,6 +800,11 @@ document.addEventListener("change",function(e){
   el.setAttribute("data-mode","free");
   renderAlloc(el);
 });
+/* 表示用ランク: 1号艇がA1のレースは頭にSを付ける（SS・SA・SB）。
+   色分けやS・Aタブの振り分けは元の rank（S・A・B）のまま使う */
+function displayRank(r){
+  return (r.boat1_class==="A1" ? "S" : "")+r.rank;
+}
 function card(r,prefix,isNext){
   var id=prefix+"-"+r.venue+r.race;
   var ability=ABILITY[r.venue+r.race];
@@ -875,7 +880,7 @@ function card(r,prefix,isNext){
   return '<article class="card'+(hit?' hit':'')+(miss?' miss':'')+(cancel?' cancelled':'')+(skip?' skip':'')+(isNext?' next':'')+'" id="'+id+'">'
     +'<div class="chead">'+escapeRankBadge(r.venue)+'<span class="place">'+esc(r.venue)+' '+r.race+'R</span>'
     +'<span class="dead">締切 '+r.deadline+'</span>'
-    +'<span class="rank '+r.rank+'">'+r.rank+(typeof r.pts==="number" ? ' <small>('+r.pts+'点)</small>' : '')+'</span></div>'
+    +'<span class="rank '+r.rank+'">'+displayRank(r)+(typeof r.pts==="number" ? ' <small>('+r.pts+'点)</small>' : '')+'</span></div>'
     +cancel
     +skipBanner
     +hit
@@ -897,9 +902,9 @@ function indexChips(list,prefix){
   return '<div class="index" aria-label="目次">'+list.map(function(r){
     var skip=skipInfo(r);
     return '<a href="#'+prefix+"-"+r.venue+r.race+'"'+(skip?' class="skip"':'')
-      +' aria-label="'+r.rank+'ランク '+esc(r.venue)+r.race+'R 締切'+r.deadline
+      +' aria-label="'+displayRank(r)+'ランク '+esc(r.venue)+r.race+'R 締切'+r.deadline
       +(skip?' '+skip.label:'')+'">'
-      +'<span class="rbadge '+r.rank+'" aria-hidden="true">'+r.rank+'</span>'
+      +'<span class="rbadge '+r.rank+'" aria-hidden="true">'+displayRank(r)+'</span>'
       +esc(r.venue)+r.race+'R <span class="t">'+r.deadline+'</span>'
       +(skip?'<span class="skipmark" aria-hidden="true">✕ '+skip.label+'</span>':'')
       +'</a>';
