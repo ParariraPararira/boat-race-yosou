@@ -61,9 +61,12 @@ nav.tabs button{flex:1; min-width:0; white-space:nowrap; min-height:46px; border
 nav.tabs button[aria-selected="true"]{background:var(--navy); color:#fff; border-color:var(--navy)}
 nav.tabs button small{display:block; font-size:11px; font-weight:600; opacity:.85}
 @media (max-width:520px){
-  nav.tabs{gap:4px}
-  nav.tabs button{font-size:13.5px; padding:6px 1px; border-radius:10px}
-  nav.tabs button small{font-size:10.5px}
+  nav.tabs{gap:3px}
+  nav.tabs button{font-size:12px; padding:6px 1px; border-radius:10px; letter-spacing:-.02em}
+  nav.tabs button small{font-size:10px}
+  /* 6タブを1行に収めるため、文字数の多いタブだけ少し広くする */
+  nav.tabs button#tab-ssab{flex:1.4}
+  nav.tabs button#tab-archive{flex:1.2}
 }
 .sectionlead{background:var(--card); border:1px solid var(--line); border-radius:14px;
   padding:11px 14px; margin:2px 0 12px; font-size:14px}
@@ -374,6 +377,7 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
   <button role="tab" id="tab-soon" aria-selected="true" data-view="soon">直近<small id="cnt-soon">締切順</small></button>
   <button role="tab" id="tab-done" aria-selected="false" data-view="done">確定<small id="cnt-done">締切済み</small></button>
   <button role="tab" id="tab-sa" aria-selected="false" data-view="sa">S・A<small>36レース</small></button>
+  <button role="tab" id="tab-ssab" aria-selected="false" data-view="ssab">SS・SA・SB<small id="cnt-ssab">37レース</small></button>
   <button role="tab" id="tab-venue" aria-selected="false" data-view="venue">場ごと<small>17場</small></button>
   <button role="tab" id="tab-archive" aria-selected="false" data-view="archive">アーカイブ<small>過去結果</small></button>
 </nav>
@@ -382,6 +386,7 @@ footer{color:var(--sub); font-size:12.5px; margin-top:26px; line-height:1.7}
   <section id="view-soon" aria-label="直近の締切レース以降の予想"></section>
   <section id="view-done" class="hidden" aria-label="確定したレース"></section>
   <section id="view-sa" class="hidden" aria-label="S・Aランクの予想"></section>
+  <section id="view-ssab" class="hidden" aria-label="SS・SA・SBランク（1号艇A1）の予想"></section>
   <section id="view-venue" class="hidden" aria-label="場ごとの予想"></section>
   <section id="view-archive" class="hidden" aria-label="過去の結果アーカイブ">
     <div class="archive" id="archive">
@@ -972,6 +977,17 @@ renderList(document.getElementById("view-sa"),sa,"sa","",
   '<div class="sectionlead">S・Aランク <b>'+sa.length+'レース</b>'
   +'<span class="sub">見送りレースは、黒いフィルターがかかったカードと「✕ 見送り」チップで表示されます。</span></div>');
 
+/* SS・SA・SBタブ: 1号艇がA1のレースだけを締切順に集める。
+   締切を過ぎたレース・結果が出たレースも残す（直近／確定の振り分けはしない）。
+   カードは他タブと同じ card() で描くので、表示はまったく同じになる */
+var ssab=RACES.filter(function(r){return r.boat1_class==="A1";})
+  .slice().sort(function(a,b){return deadlineDate(a)-deadlineDate(b);});
+document.getElementById("cnt-ssab").textContent=ssab.length+"レース";
+renderList(document.getElementById("view-ssab"),ssab,"ssab",
+  "1号艇がA1のレースはありません。",
+  '<div class="sectionlead">SS・SA・SBランク（1号艇A1） <b>'+ssab.length+'レース</b>'
+  +'<span class="sub">1号艇がA1のレースだけを締切順に表示しています。締切を過ぎたレース・結果が出たレースもこのタブに残ります。見送りレースは、黒いフィルターがかかったカードと「✕ 見送り」チップで表示されます。</span></div>');
+
 var venues=[];
 RACES.forEach(function(r){ if(venues.indexOf(r.venue)<0) venues.push(r.venue); });
 var vhtml='<div class="index" aria-label="場の目次">'+venues.map(function(v){
@@ -992,7 +1008,7 @@ var tabs=document.querySelectorAll("nav.tabs button");
 tabs.forEach(function(btn){
   btn.addEventListener("click",function(){
     tabs.forEach(function(b){b.setAttribute("aria-selected", b===btn ? "true":"false");});
-    ["soon","done","sa","venue","archive"].forEach(function(v){
+    ["soon","done","sa","ssab","venue","archive"].forEach(function(v){
       document.getElementById("view-"+v).classList.toggle("hidden", v!==btn.dataset.view);
     });
     window.scrollTo({top:0});
